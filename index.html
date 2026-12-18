@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Acordar o corpo</title>
+<meta name="claude:search" content="Página de treino para acompanhar em casa: escolha um grupo e uma rotina, veja cada exercício em loop e siga o contador de repetições ou o timer. Tela grande com número de repetições, anel de tempo, descanso entre exercícios e lista da rotina. Parecido com um app de treino guiado ou timer de intervalos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1233);--ink:light-dark(#0c1233,#eef1ff);--blue:#1d3fd6;--blue2:light-dark(#e8ecff,#16205a);--sun:#ffc928;--mute:light-dark(#4a5280,#aab3e6);--line:light-dark(#d9def5,#26306e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big,.ring b{font-family:Archivo,Inter,sans-serif}
+button,select{font:inherit;color:inherit}
+button{min-height:44px;border-radius:999px;border:0;padding:0 18px;cursor:pointer;font-weight:600}
+button:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--sun);outline-offset:2px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:auto}
+header{background:var(--blue);color:#fff}
+header h1{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 6px;font-weight:800}
+header p{margin:0 0 16px;color:#dfe5ff;max-width:60ch}
+.groups{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}.groups button{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.4)}.groups button[aria-pressed=true]{background:#fff;color:var(--blue)}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.chips button{flex:none;background:rgba(255,255,255,.14);color:#fff}
+.chips button[aria-pressed=true]{background:var(--sun);color:#0c1233}
+.chips small{font-weight:400;opacity:.8;margin-left:6px}
+header.band{padding-bottom:20px}main.band{background:var(--blue);padding-top:0}
+.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(12px,2vw,24px);background:var(--bg);border-radius:24px;padding:clamp(12px,2vw,24px)}
+@media(max-width:760px){.stage{grid-template-columns:minmax(0,1fr)}.media{max-height:46vh;aspect-ratio:4/5}.counter{min-height:200px}}
+.media{position:relative;background:var(--blue2);border-radius:18px;aspect-ratio:3/4;max-height:68vh;width:100%;overflow:hidden;display:grid;place-items:center;text-align:center}
+.media img{width:100%;height:100%;object-fit:cover}
+.ph{padding:24px;display:grid;gap:12px;justify-items:center}
+.ph .num{font:800 clamp(64px,12vw,120px)/1 Archivo,sans-serif;color:var(--blue)}
+:root[data-theme=dark] .ph .num{color:#8ea2ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ph .num{color:#8ea2ff}}
+.ph p{margin:0;color:var(--mute);max-width:28ch}
+.ph .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.ghost{background:transparent;border:2px solid var(--line)}
+a.ghost{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;color:inherit;text-decoration:none;font-weight:600}
+.tag{position:absolute;top:12px;left:12px;background:var(--sun);color:#0c1233;border-radius:999px;padding:4px 12px;font-weight:600;font-size:14px}
+.swap{position:absolute;bottom:12px;right:12px;background:rgba(12,18,51,.7);color:#fff;font-size:14px;min-height:36px}
+.panel{display:flex;flex-direction:column;gap:14px}
+.meta{display:flex;justify-content:space-between;gap:8px;color:var(--mute);font-size:15px;flex-wrap:wrap}
+.panel h2{font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:0}
+.how{margin:0;color:var(--mute);max-width:60ch}
+.counter{display:grid;place-items:center;flex:1;min-height:240px;border-radius:18px;background:var(--blue2);cursor:pointer;user-select:none;position:relative;border:0;width:100%;padding:16px}
+.counter.rest{background:var(--sun);color:#0c1233}
+.ring{position:relative;width:min(260px,62vw);aspect-ratio:1;display:grid;place-items:center}
+.ring svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12}
+.ring .bg{stroke:var(--line)}
+.ring .fg{stroke:var(--blue);transition:stroke-dashoffset .25s linear}
+:root[data-theme=dark] .ring .fg{stroke:#8ea2ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ring .fg{stroke:#8ea2ff}}
+.counter.rest .ring .fg{stroke:#0c1233}.counter.rest .ring .bg{stroke:rgba(12,18,51,.2)}
+.ring b{font-size:clamp(56px,11vw,96px);line-height:1;font-weight:800}
+.ring span{display:block;text-align:center;font-weight:600}
+.ring>div{max-width:68%}.ring em{font-style:normal;font-size:15px;color:var(--mute);display:block;text-align:center;line-height:1.3}
+.counter.rest .ring em{color:#0c1233}
+.side{font-weight:600}
+.ctrls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.play{background:var(--blue);color:#fff;min-width:120px;font-size:18px}
+.sec{background:var(--blue2)}
+.tempo{display:flex;align-items:center;gap:6px;margin-left:auto;color:var(--mute);font-size:15px}
+.tempo button{min-width:44px;padding:0;background:var(--blue2);color:var(--ink)}
+.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);width:0;transition:width .3s}
+section.list{background:var(--bg)}
+.list h2{font-size:28px;margin:0 0 4px;line-height:1.1}
+.list .sub{color:var(--mute);margin:0 0 16px}
+ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+ol button{width:100%;text-align:left;border-radius:14px;background:var(--blue2);padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center;font-weight:400}
+ol button b{font:800 22px Archivo,sans-serif;color:var(--blue);grid-row:span 2}
+:root[data-theme=dark] ol button b{color:#8ea2ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) ol button b{color:#8ea2ff}}
+ol button span{font-weight:600}
+ol button small{color:var(--mute);font-size:14px}
+ol button[aria-current=true]{background:var(--blue);color:#fff}
+ol button[aria-current=true] b,ol button[aria-current=true] small{color:#fff}
+.opts{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px;align-items:center;color:var(--mute)}
+.opts select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+.note{font-size:14px;color:var(--mute);margin-top:18px}
+footer{background:var(--blue);color:#dfe5ff;font-size:14px}
+footer a{color:#fff}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<div class="groups" id="groups" role="group" aria-label="Grupos"></div>
+<h1 id="gtitle">Acordar o corpo</h1>
+<p id="gsub"></p>
+<div class="chips" id="chips" role="group" aria-label="Rotinas"></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+<div class="stage">
+  <div class="media" id="media"></div>
+  <div class="panel">
+    <div class="meta"><span id="pos"></span><span id="round"></span></div>
+    <div class="bar"><i id="prog"></i></div>
+    <h2 id="name"></h2>
+    <p class="how" id="how"></p>
+    <button class="counter" id="counter" aria-label="Contar uma repetição">
+      <div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" id="arc" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>
+        <div><span class="side" id="side"></span><b id="big">0</b><em id="unit"></em></div></div>
+    </button>
+    <div class="ctrls">
+      <button class="sec" id="prev" aria-label="Exercício anterior">Anterior</button>
+      <button class="play" id="play">Começar</button>
+      <button class="sec" id="next" aria-label="Próximo exercício">Próximo</button>
+      <div class="tempo" id="tempoBox"><span>Ritmo</span><button id="slower" aria-label="Mais devagar">−</button><span id="tempo"></span><button id="faster" aria-label="Mais rápido">+</button></div>
+    </div>
+  </div>
+</div>
+</div></main>
+
+<section class="band list"><div class="wrap">
+<h2 id="rtitle"></h2>
+<p class="sub" id="rsub"></p>
+<ol id="steps"></ol>
+<div class="opts">
+  <label>Descanso entre exercícios <select id="rest"><option value="0">sem descanso</option><option value="10">10 s</option><option value="15" selected>15 s</option><option value="30">30 s</option></select></label>
+  <button class="sec" id="bulk">Importar clipes</button>
+  <label>Som <select id="sound"><option value="on" selected>ligado</option><option value="off">desligado</option></select></label>
+</div>
+<p class="note">Toque no número para contar no seu ritmo. Os números com "sugestão" não aparecem no vídeo: coloquei um valor comum para esse tipo de exercício. Para colocar todos os clipes de uma vez, toque em Importar clipes e escolha os arquivos .zip de clipes (ou os arquivos "treino-…" se você descompactou) na pasta Downloads. Os clipes ficam salvos só neste navegador.</p>
+</div></section>
+
+<footer class="band"><div class="wrap" id="credit"></div></footer>
+
+<input type="file" id="file" accept="image/gif,image/webp,image/png,image/jpeg,video/mp4,video/webm" hidden>
+<input type="file" id="files" accept=".zip,application/zip,video/webm,video/mp4,image/gif,image/webp" multiple hidden>
+
+<script>
+{
+const G=[{id:"acordar",n:"Acordar o corpo",d:"Rotinas curtas para ativar a circulação e soltar o corpo.",r:[
+ {id:"qigong",n:"Qi gong",by:"shiftwithjess",url:"https://www.instagram.com/shiftwithjess/reel/Dg1C8dESHyn/",why:"Rotina chinesa de 5 minutos para circulação, energia e drenagem linfática.",ex:[
+  {n:"Pulinhos linfáticos",h:"Pulinhos leves no lugar, joelhos soltos e braços relaxados.",r:50,s:.6},
+  {n:"Boneca de pano",h:"Gire o tronco de um lado para o outro e deixe os braços soltos baterem no corpo.",r:30,s:1},
+  {n:"Balanço dos braços",h:"Balance os braços para frente e para trás, dobrando de leve os joelhos.",r:30,s:1},
+  {n:"Círculos de quadril",h:"Mãos na cintura, faça círculos grandes com o quadril.",r:10,side:1,s:2},
+  {n:"Abertura de peito",h:"Abra os braços para os lados, abrindo o peito, e feche na frente.",r:30,s:1},
+  {n:"Rotação na base de cavalo",h:"Pernas afastadas e joelhos dobrados, gire levando um ombro em direção ao joelho oposto.",r:5,side:1,s:3},
+  {n:"Respiração profunda",h:"Inspire em 3 segundos levantando os braços e solte em 3 segundos. 5 vezes.",t:30},
+  {n:"Batidinhas no corpo",h:"Batidinhas em braços, peito, trapézio, axilas, quadril, pernas, atrás dos joelhos, glúteos e costas.",t:60}]},
+ {id:"articular",n:"Mobilidade articular",by:"annyhalliday",url:"https://www.instagram.com/annyhalliday/reel/DgNVSljBR9i/",why:"Em vez de só alongar, mexe cada articulação, de cima a baixo.",ex:[
+  {n:"Mãos, dedos e punhos",t:30,g:1},{n:"Escápulas",t:30,g:1},{n:"Cervical",t:30,g:1},{n:"Coluna: rotação",t:30,g:1},{n:"Coluna: extensão e flexão",t:30,g:1},
+  {n:"Joelhos",t:30,g:1},{n:"Tornozelos",t:30,g:1},{n:"Lombar e quadril",t:30,g:1},{n:"Iliopsoas",t:30,side:1,g:1},{n:"Quadril (coxofemoral)",t:30,side:1,g:1}]},
+ {id:"postura6",n:"Postura e barriga projetada",by:"floripacalistenia",url:"https://www.instagram.com/floripacalistenia/reel/Dc8vHTERLel/",why:"Seis movimentos para postura, posterior de coxa, lombar e coluna torácica.",ex:[
+  {n:"Elevação de quadril sentada",h:"Para a postura de barriga projetada.",r:20,s:2},
+  {n:"Alongamento com pernas afastadas",h:"Para alongar o posterior de coxa encurtado.",t:60},
+  {n:"Fortalecer a lombar",r:20,s:2},
+  {n:"Aliviar a tensão da coluna",r:20,s:2},
+  {n:"Abrir a coluna torácica",r:20,s:2},
+  {n:"Corrigir a postura encurvada",r:20,s:2}]},
+ {id:"postura4",n:"Postura em 4 movimentos",by:"floripacalistenia",url:"https://www.instagram.com/floripacalistenia/reel/DffMQEyRZU-/",why:"Quatro posições de 30 segundos para quadril, coluna e ombros.",ex:[
+  {n:"Quadril à frente, ajoelhada",h:"Para corrigir a postura do quadril e a barriga projetada.",t:30},
+  {n:"Alongar a cadeia posterior",h:"Em pé, desça o tronco em direção ao chão. Alonga a parte de trás do corpo e a lombar.",t:30},
+  {n:"Escápulas e torácica",h:"De quatro, leve o quadril para trás e os braços à frente. Mobilidade para escápulas e coluna.",t:30},
+  {n:"Ponte invertida",h:"Fortalece as costas e abre os ombros.",t:30}]},
+ {id:"quadril",n:"Quadril de quem fica sentada",by:"proformance_sportstherapy",url:"https://www.instagram.com/proformance_sportstherapy/reel/DfLUUWPBJzN/",why:"Quatro exercícios para o quadril. O vídeo pede de 2 a 3 rodadas.",rounds:2,ex:[
+  {n:"Avanço com o pé de trás apoiado",h:"Pé de trás em uma cadeira, desça e suba devagar.",r:10,side:1,s:2,g:1},
+  {n:"Balanço do adutor",h:"De quatro, uma perna esticada para o lado. Leve o quadril para trás e volte.",r:10,side:1,s:2,g:1},
+  {n:"Alongamento no sofá",h:"Ajoelhada, pé de trás apoiado no sofá. Leve o quadril à frente.",r:10,side:1,s:2,g:1},
+  {n:"Hidrante com chute",h:"De quatro, abra o joelho para o lado e estique a perna para trás.",r:10,side:1,s:2,g:1}]},
+ {id:"viagem",n:"Ativação de viagem",by:"marinaperson",url:"https://www.instagram.com/marinaperson/reel/DZufmAsCpW-/",why:"Doze movimentos em pé, para fazer no quarto, contra dor, inchaço e preguiça.",ex:[
+  {n:"Pulinhos",t:30,g:1},{n:"Onda",t:30,g:1},{n:"Balanço dos braços",t:30,g:1},{n:"Torção \u201cembala nenê\u201d",t:30,g:1},{n:"Golf",t:30,g:1},{n:"\u201cBom dia\u201d",t:30,g:1},
+  {n:"Pulinho e torção",t:30,g:1},{n:"Expansão \u201cabraço\u201d",t:30,g:1},{n:"Plié",t:30,g:1},{n:"Marcha e palma",t:30,g:1},{n:"Rotação de quadril",t:30,g:1},{n:"Agachamento lateral",t:30,g:1}]},
+ {id:"travado",n:"Corpo travado",by:"aadamrichardson",url:"https://www.instagram.com/aadamrichardson/reel/Cqav6FuIDNm/",why:"Três movimentos de rotação para destravar quadril, coluna e ombros.",ex:[
+  {n:"Rotação no agachamento profundo",h:"Agache bem baixo, uma mão no chão, e leve o outro braço para o teto.",r:8,side:1,s:3,g:1},
+  {n:"O maior alongamento do mundo",h:"De quatro, abra o braço para o teto e segure 3 segundos. Depois leve o cotovelo perto do chão.",r:5,side:1,s:5,g:1},
+  {n:"Círculo de braço na parede",h:"Ajoelhada de lado para a parede, gire o braço em círculo com a mão perto da parede.",r:5,side:1,s:5,g:1}]},
+ {id:"emocional",n:"Yoga emocional",by:"gabezorer",url:"https://www.instagram.com/gabezorer/reel/C6_U1NgrxlY/",why:"Sete movimentos para soltar emoções. Faça em circuito enquanto toca uma música.",ex:[
+  {n:"Chacoalhar o corpo",h:"Chacoalhe o corpo todo soltando sons.",t:40,g:1},
+  {n:"Criança birrenta",h:"Levante as pernas como uma criança fazendo birra.",t:40,g:1},
+  {n:"Grito com as mãos na boca",h:"Mãos na boca, solte o quadril de um lado para o outro, respire fundo e grite.",t:40,g:1},
+  {n:"Vogal AAAA",h:"Braços na altura dos ombros, olhe para cima e solte a vogal AAAA.",t:40,g:1},
+  {n:"Almofada no quadril",h:"Com uma almofada, solte o quadril para trás e mova bem o quadril.",t:40,g:1},
+  {n:"Energia até a almofada",h:"De joelhos com duas almofadas, braços para o céu, feche as mãos e traga a energia até a almofada.",t:40,g:1},
+  {n:"Bater nas almofadas",h:"Deitada entre as almofadas, pernas dobradas, bata nelas de um lado para o outro.",t:40,g:1}]}
+
+]},{id:"abdomen",n:"Abdômen",d:"Do mais leve ao mais puxado: prancha na parede, circuitos, respiração e diástase.",r:[
+ {id:"parede",n:"Prancha na parede",by:"aurelioalfieri",url:"https://www.instagram.com/aurelioalfieri/reel/CvPUa02AlbF/",why:"Prancha em pé, apoiada na parede, para quem está começando. O vídeo diz que dá para fazer todo dia, 1 minuto cada.",ex:[
+  {n:"Prancha de antebraços na parede",h:"Antebraços na parede, corpo inclinado, puxando sempre a barriga para dentro.",t:60},
+  {n:"Braço para cima",h:"Mãos na parede, leve um braço lá em cima e volte, devagar.",t:60},
+  {n:"Tapa no ombro",h:"Mãos na parede, toque o ombro oposto puxando o abdômen para dentro.",t:60},
+  {n:"Braço e perna",h:"Mãos na parede, levante um braço e a perna oposta.",t:60}]},
+ {id:"sedentario",n:"Barriga em pé para iniciantes",by:"roberth.resende",url:"https://www.instagram.com/roberth.resende/reel/C2dwE9ONavg/",why:"Circuito sem impacto nos joelhos. O vídeo pede uma rodada.",ex:[
+  {n:"Joelho no cotovelo",h:"Em pé, leve o joelho em direção ao cotovelo, alternando.",r:50,s:.8},
+  {n:"Toque no calcanhar",h:"Leve o pé para trás e toque o calcanhar com a mão, alternando.",r:40,s:.8},
+  {n:"Agachamento com elevação dos braços",r:20,s:2},
+  {n:"Escalador",h:"Mãos apoiadas, leve o joelho em direção ao cotovelo, alternando.",r:20,s:1},
+  {n:"Agachamento com insistência",h:"Desça no agachamento e faça pequenas subidas e descidas.",r:10,s:1.5}]},
+ {id:"definir",n:"Definir o abdômen",by:"thamiresfernandess",url:"https://www.instagram.com/thamiresfernandess/reel/DMuruGOx90y/",why:"Uma sequência para supra, oblíquo, infra, abdômen todo e lombar. O vídeo pede 12 a 15 repetições, prancha de 30 s a 1 min, 3 séries e 2 min de intervalo entre elas.",rounds:3,ex:[
+  {n:"Abdominal supra",r:15,s:2},{n:"Oblíquo",r:15,s:2},{n:"Infra",r:15,s:2},{n:"Prancha",t:45},{n:"Lombar",r:15,s:2}]},
+ {id:"abscheck",n:"Abs check",by:"mah_marchi",url:"https://www.instagram.com/mah_marchi/reel/DH1oQMIRMHn/",why:"Sequência de abdômen completo com uma anilha ou outro peso leve.",ex:[
+  {n:"Abdominal com peso",r:20,s:2},{n:"Pernas",r:20,s:2},
+  {n:"Canivete alternado",h:"10 com as duas mãos e 10 com uma mão.",r:20,s:2},{n:"Pernas e peso",r:20,s:2},
+  {n:"Prancha",t:30},{n:"Prancha com quadril para os lados",r:15,s:1.5},{n:"Prancha",t:20,c:4}]},
+ {id:"forte",n:"Core forte",by:"zubalenok",url:"https://www.instagram.com/zubalenok/reel/C89dAJbIgHj/",why:"Cinco exercícios de chão para estabilidade e força. O vídeo sugere até 20 repetições de cada.",ex:[
+  {n:"Prancha com joelho cruzado",r:20,s:2},{n:"Quatro apoios com passagem de perna",r:20,s:2},{n:"Prancha lateral com rotação",r:20,s:2},
+  {n:"Ponte invertida",r:20,s:2},{n:"Prancha com perna para o lado",r:20,s:2}]},
+ {id:"barrigafrente",n:"Barriga pra frente",by:"danielecastrodc",url:"https://www.instagram.com/danielecastrodc/reel/DQwqTiDkZMJ/",why:"Para a barriga projetada que não é gordura: alongar e depois ativar o abdômen sentada.",ex:[
+  {n:"Alongamento com perna cruzada",h:"Sentada, cruze uma perna e solte o peso do corpo para a frente. 10 segundos.",t:10,side:1},
+  {n:"Toalha entre os joelhos",h:"Sentada, aperte a toalha, encaixe a pelve e aperte o abdômen para dentro. 4 vezes de 30 segundos.",t:30,sets:4}]},
+ {id:"cadeira",n:"Barriga na cadeira",by:"camilaimanisi",url:"https://www.instagram.com/camilaimanisi/reel/DAbPPH5OK6v/",why:"Sentada na ponta da cadeira, com um travesseiro entre as pernas.",ex:[
+  {n:"Empurrar, apertar e soltar o ar",h:"Puxe o ar. Ao soltar, empurre a cadeira com os braços e aperte o travesseiro.",r:10,s:5,g:1}]},
+ {id:"arroz",n:"Ajoelhada com peso",by:"camilaimanisi",url:"https://www.instagram.com/camilaimanisi/reel/C_LMgy7OwTi/",why:"Pode ser com um saco de arroz, uma mochila ou sem peso. Ela fez 12 movimentos e repetiu mais 3 vezes.",rounds:4,ex:[
+  {n:"Inclinar com o peso acima da cabeça",h:"Ajoelhada, peso acima da cabeça, incline para trás soltando o ar. Sem prender a respiração.",r:12,s:4}]},
+ {id:"diastase",n:"Diástase",by:"camilaimanisi",url:"https://www.instagram.com/camilaimanisi/reel/DXsOKPTD2qX/",why:"Respirar organizando a pressão da barriga e depois o mesmo movimento ajoelhada.",ex:[
+  {n:"Respiração nas costelas",t:30,g:1},{n:"Ajoelhada, peso acima da cabeça",r:10,s:4,g:1}]},
+ {id:"bola",n:"Respiração 360 na bola",by:"wistersania",url:"https://www.instagram.com/wistersania/reel/DdZW8Wmxgf4/",why:"Deitada sobre uma bola de pilates macia, sem forçar. 6 a 8 respirações lentas.",ex:[
+  {n:"Respiração 360",h:"Inspire levando o ar para a frente, para os lados e para trás das costelas. Solte devagar.",t:60}]},
+ {id:"core",n:"Equilíbrio e core em pé",by:"camilaimanisi",url:"https://www.instagram.com/camilaimanisi/reel/C_gbXj3SIUg/",why:"Core em pé, balançando os braços. Ela sugere começar pelo terceiro para destravar.",ex:[
+  {n:"Balanço dos braços com apoio numa perna",t:40},{n:"Unipodal",h:"Numa perna só, com segurança.",t:30},{n:"Destravar",t:30,g:1}]}
+]},{id:"pescoco",n:"Pescoço, ombros e postura",d:"Do mais rápido, para fazer no meio do dia, até as rotinas com elástico e bola.",r:[
+ {id:"tensao",n:"Tensão no pescoço no computador",by:"luizaericeira",url:"https://www.instagram.com/luizaericeira/reel/CJvz-uxB4hG/",why:"Uma pausa de 1 minuto no meio do expediente. Inclinada para frente, a bolinha fica entre a cabeça e a parede e você mexe a cabeça devagar.",ex:[
+  {n:"Bolinha entre a cabeça e a parede",h:"Incline o corpo, apoie a cabeça na bolinha e mexa devagar, de um lado para o outro.",t:60,g:1}]},
+ {id:"sentada",n:"Para quem fica sentada",by:"exercicioem.casa",url:"https://www.instagram.com/exercicioem.casa/p/C4ME2u5OrxG/",why:"Três movimentos para soltar quadril, tronco e lombar depois de muito tempo sentada.",ex:[
+  {n:"Joelhos de um lado para o outro",h:"Sentada, leve os dois joelhos juntos para um lado e para o outro.",r:10,s:3,g:1},
+  {n:"Rotação de tronco na parede",r:10,s:3,side:1,g:1},
+  {n:"Relaxamento da lombar",t:30,g:1}]},
+ {id:"cervical",n:"Alongamentos para a cervical",by:"ricksonfisio",url:"https://www.instagram.com/ricksonfisio/reel/C6zfu8XJsgQ/",why:"Alongar pescoço e escápula, depois mobilizar a cervical com a toalha e deitada na cama.",ex:[
+  {n:"Alongamento de pescoço e escápula",h:"Segure de 30 s a 1 min.",t:45,side:1},
+  {n:"Toalha atrás do pescoço, olhar para cima",r:10,s:3},
+  {n:"Cabeça para fora da cama, olhar para os lados",h:"Deitada, cabeça para trás, olhe de um lado para o outro.",r:10,s:2,side:1}]},
+ {id:"pescoco",n:"Guia para dor no pescoço",by:"drdevon",url:"https://www.instagram.com/drdevon/p/C1W6HGFLPj-/",why:"Cinco exercícios do carrossel, com as repetições que ele indica.",ex:[
+  {n:"Gato e vaca com braços cruzados",h:"12 repetições lentas.",r:12,s:4},
+  {n:"Rolar a cervical para trás",r:6,s:3,side:1},
+  {n:"Recolher o queixo",h:"Puxe o queixo para trás e segure.",t:10,sets:3},
+  {n:"Empurrar a cabeça contra a mão",h:"Faça força com a cabeça contra a mão, sem mexer, e solte. 3 vezes para cada direção.",r:3,s:8,side:1},
+  {n:"Puxar o pescoço em diagonal",h:"Segure 30 s.",t:30,sets:3}]},
+ {id:"ombros",n:"Tensão nos ombros",by:"ricksonfisio",url:"https://www.instagram.com/ricksonfisio/reel/C00AdijN9yV/",why:"Automassagem com bolinha na parede e um alongamento em diagonal.",ex:[
+  {n:"Bolinha na parede",h:"Apoie o ombro na bolinha contra a parede e faça a massagem.",t:60,side:1,g:1},
+  {n:"Braço para trás, puxar em diagonal",h:"Braço para trás, vire o pescoço e puxe a cabeça em diagonal.",t:30,side:1,g:1}]},
+ {id:"trapezio",n:"Automassagem com bolinha",by:"ricksonfisio",url:"https://www.instagram.com/ricksonfisio/reel/DHE5icoMoim/",why:"Para o trapézio e o pescoço. Ele pede 2 minutos de massagem, o alongamento e 4 vezes de 15 a 30 s deitada de bruços. Uma bolinha ou um limão servem.",ex:[
+  {n:"Deitada com a bolinha no trapézio",h:"2 minutos de massagem.",t:120,side:1},
+  {n:"Alongamento lateral do pescoço",t:30,side:1,g:1},
+  {n:"De bruços, bolinha nas mãos, braços estendidos",h:"Levante os braços e segure.",t:20,sets:4}]},
+ {id:"costas",n:"Dor nas costas (trapézio)",by:"theanatomyoftherapy",url:"https://www.instagram.com/theanatomyoftherapy/reel/DI2HOTIzUHM/",why:"Cinco movimentos com parede, mesa, toalha e batente da porta. O vídeo pede 10 a 15 repetições.",ex:[
+  {n:"Mãos na parede, girar o tronco",r:12,s:3},
+  {n:"Apoiada na mesa, inclinar e respirar",t:30,g:1},
+  {n:"Segurar um braço e alcançar para cima",r:12,s:2,side:1},
+  {n:"Toalha atrás das costas, subir e descer",r:10,s:2,side:1,g:1},
+  {n:"No batente da porta, inclinar para trás",h:"Segure no batente e incline para trás, respirando.",t:30,g:1}]},
+ {id:"dorsal",n:"Rigidez na parte alta das costas",by:"drdevon",url:"https://www.instagram.com/drdevon/reel/CikaTt7ORDO/",why:"Dois movimentos de joelhos, com as mãos num banco ou cadeira, para alongar e contrair os músculos entre as escápulas.",ex:[
+  {n:"Segurar o banco e empurrar para cima",h:"De joelhos, segure a borda do banco e arredonde as costas.",r:10,s:3,g:1},
+  {n:"Alcançar alto e girar",r:8,s:3,side:1,g:1}]},
+ {id:"postura",n:"Teste e exercícios de postura",by:"themr.fine",url:"https://www.instagram.com/themr.fine/reel/DCB5ya3yBWj/",why:"Um teste rápido e um alongamento de peito com o rolo.",ex:[
+  {n:"Sentada, dedos cruzados atrás",h:"Cruze os dedos atrás das costas e abra o peito.",t:30,g:1},
+  {n:"Ajoelhada, mãos no rolo, peito ao chão",t:30,g:1}]},
+ {id:"anjo",n:"Anjo reverso",by:"ricksonfisio",url:"https://www.instagram.com/ricksonfisio/reel/Cpi82LlP6_o/",why:"Para a postura. Ele pede 4 séries de 10.",ex:[
+  {n:"Anjo reverso na parede",r:10,s:3,sets:4},
+  {n:"Anjo reverso no chão",r:10,s:3,sets:4}]},
+ {id:"escapula",n:"Alongamento para escápula",by:"jamesmoorewellness",url:"https://www.instagram.com/jamesmoorewellness/reel/CpiIurOoVY3/",why:"Sentada com a perna estendida. Segure 10 s, até 3 vezes.",ex:[
+  {n:"Sentada, perna estendida",t:10,sets:3}]},
+ {id:"elastico",n:"Costas com elástico",by:"fitness.jurmala",url:"https://www.instagram.com/fitness.jurmala/p/CWN_qwVtdOD/",why:"Para a coluna torácica e a postura. Ela faz 2 a 3 séries de 15 a 20 com um elástico leve. Se ficar difícil, faça 10. Recortei os 6 exercícios do vídeo principal.",rounds:2,ex:[
+  {n:"Elástico acima da cabeça, abrir",r:15,s:2},
+  {n:"Cotovelos para trás",r:15,s:2},
+  {n:"Abrir o elástico na frente do peito",r:15,s:2},
+  {n:"Braços para baixo, abrir para os lados",r:15,s:2},
+  {n:"Elástico acima, inclinar para os lados",r:15,s:2},
+  {n:"Puxar o elástico até a nuca",r:15,s:2}]},
+ {id:"tenis",n:"Costas com bola de tênis",by:"makarin",url:"https://www.instagram.com/makarin/reel/CoPBQt_IEOk/",why:"Quatro exercícios de bruços e um de equilíbrio. O vídeo diz para fazer quantas conseguir, então deixei 10 como sugestão.",ex:[
+  {n:"De bruços com a bola, 1",r:10,s:2,g:1},
+  {n:"De bruços com a bola, 2",r:10,s:2,g:1},
+  {n:"De bruços com a bola, 3",r:10,s:2,g:1},
+  {n:"De bruços com a bola, 4",r:10,s:2,g:1},
+  {n:"Equilíbrio em posição de flexão",r:10,s:2,g:1}]},
+ {id:"lordose",n:"Barriga projetada e lombar",by:"jaquefernandescf",url:"https://www.instagram.com/jaquefernandescf/reel/DH3JrCLRRJU/",why:"Para quem tem a lombar muito curvada. Mobilidade de quatro apoios (7 a 10 repetições, duas séries) e vácuo abdominal.",ex:[
+  {n:"Enrolar e desenrolar a coluna",h:"De quatro, arredonde e depois arqueie as costas.",r:10,s:3,sets:2},
+  {n:"Vácuo abdominal em pé",h:"Solte o ar e puxe a barriga para dentro e para cima.",t:15,sets:3,g:1}]},
+ {id:"ciatico",n:"Dor no ciático",by:"brunabali",url:"https://www.instagram.com/brunabali/reel/CLSXMGEJpBT/",why:"Três posturas de yoga para crise de lombar e quadril, com respiração profunda.",ex:[
+  {n:"Pombo deitado",t:60,side:1},
+  {n:"Abraçar os joelhos, testa no joelho",h:"3 respirações profundas.",r:3,s:5},
+  {n:"Bloquinho no bumbum, abraçar um joelho",h:"Estique a outra perna e mantenha.",t:30,side:1}]}
+]},{id:"alongamento",n:"Alongamento e mobilidade",d:"Antes do treino, para o quadril e as pernas, para a parte de cima e para relaxar antes de dormir.",r:[
+ {id:"antesperna",n:"Mobilidade antes do treino de perna",by:"gaabibrazao",url:"https://www.instagram.com/gaabibrazao/reel/CuDG8SXsRBp/",why:"5 minutos para descer mais no agachamento. Ela faz antes do treino de pernas, e o vídeo diz quantas vezes fazer cada um.",ex:[
+  {n:"Ajoelhada, levar o joelho à frente",r:20,s:1.5,side:1},
+  {n:"Agachamento profundo, mãos em prece",t:40},
+  {n:"Agachada, levar o peso de um lado para o outro",h:"20 no total.",r:20,s:1.5},
+  {n:"Dobrar à frente, subir e descer",r:15,s:2},
+  {n:"Dobrar à frente e segurar",t:40},
+  {n:"Sentada em 90/90, segurar",t:30,side:1},
+  {n:"Sentada em 90/90, trocar de lado",h:"20 no total.",r:20,s:2}]},
+ {id:"tornozelo",n:"Tornozelos",by:"ricksonfisio",url:"https://www.instagram.com/ricksonfisio/reel/CzpVWMos7OF/",why:"Para quem tem pouca mobilidade no tornozelo. Ele pede 1 minuto de alongamento, 20 repetições passivas e 3 séries de 10 ativas.",ex:[
+  {n:"Alongamento da panturrilha na parede",t:60,side:1},
+  {n:"Agachada, levar o joelho à frente",r:20,s:2},
+  {n:"Em pé, pés para fora e para dentro",r:10,s:2,sets:3}]},
+ {id:"flexores",n:"Flexores do quadril",by:"arianna__elizabeth",url:"https://www.instagram.com/arianna__elizabeth/reel/C_V8tQuxKAU/",why:"Um exercício só, de 15 a 20 por lado, todo dia.",ex:[
+  {n:"Quatro apoios, levar a perna para trás e para cima",r:15,s:2,side:1}]},
+ {id:"amplitude",n:"Mais amplitude no agachamento",by:"isadorabrahao",url:"https://www.instagram.com/isadorabrahao/reel/C8nCThMuttt/",why:"Cinco exercícios. O vídeo dá 30 s para o agachamento e 10 por lado para o afundo e o balanço de perna.",ex:[
+  {n:"Agachamento profundo, segurar",t:30},
+  {n:"Afundo ajoelhada, joelho à frente",r:10,s:2,side:1},
+  {n:"Balançar a perna para frente e para trás",r:10,s:1.5,side:1},
+  {n:"Encostada na parede",t:30,g:1},
+  {n:"Agachamento aberto, de um lado para o outro",r:10,s:3,g:1}]},
+ {id:"posterior",n:"Posterior da coxa",by:"isadorabrahao",url:"https://www.instagram.com/isadorabrahao/reel/C7O5BhtOLqC/",why:"Alongamentos para quem tem o posterior encurtado. O vídeo não diz o tempo, então deixei 30 s como sugestão.",ex:[
+  {n:"Sentada, alcançar os pés",t:30,g:1},
+  {n:"Perna no caixote, inclinar à frente",t:30,side:1,g:1},
+  {n:"Deitada, puxar a perna com a faixa",t:30,side:1,g:1},
+  {n:"Agachamento profundo segurando no apoio",t:30,g:1},
+  {n:"Sentada, pernas abertas, inclinar para o lado",t:30,side:1,g:1}]},
+ {id:"quadrilzb",n:"Mobilidade de quadril",by:"zubalenok",url:"https://www.instagram.com/zubalenok/reel/C86-8t1IXtg/",why:"Cinco exercícios para fazer todo dia. O vídeo não diz quantas vezes, então deixei 10 por lado como sugestão.",ex:[
+  {n:"Quatro apoios, perna esticada ao lado, quadril para trás",r:10,s:2,side:1,g:1},
+  {n:"Sentada, virar os joelhos de um lado para o outro",r:10,s:2,g:1},
+  {n:"Quatro apoios, joelho ao lado e esticar",r:10,s:2,side:1,g:1},
+  {n:"Deitada, círculo com a perna",r:10,s:2,side:1,g:1},
+  {n:"De bruços, girar o quadril",r:10,s:2,side:1,g:1}]},
+ {id:"quadrilz",n:"Quadril rígido",by:"juota_mova",url:"https://www.instagram.com/juota_mova/reel/DEc2DwPxNZD/",why:"Sentada com as pernas em Z (90/90). Deixei 45 s por lado como sugestão.",ex:[
+  {n:"Pernas em Z, mãos atrás, tronco reto",t:45,side:1,g:1},
+  {n:"Pernas em Z, mãos à frente, subir o quadril",r:8,s:3,side:1,g:1}]},
+ {id:"mobgeral",n:"Mobilidade geral",by:"zubalenok",url:"https://www.instagram.com/zubalenok/p/DDUkOnLo-r9/",why:"Seis alongamentos do carrossel, dos dois lados. Deixei 30 s como sugestão.",ex:[
+  {n:"Afundo baixo, puxar o pé de trás",t:30,side:1,g:1},
+  {n:"Sentada, levantar o joelho",r:10,s:2,side:1,g:1},
+  {n:"Afundo baixo, braço para cima e inclinar",t:30,side:1,g:1},
+  {n:"Pernas abertas, inclinar para o lado",t:30,side:1,g:1},
+  {n:"Afundo com as mãos nos blocos",t:30,side:1,g:1},
+  {n:"Ajoelhada em Z, girar o tronco",r:10,s:2,side:1,g:1}]},
+ {id:"superior",n:"Mobilidade da parte de cima",by:"zubalenok",url:"https://www.instagram.com/zubalenok/p/DFA2CLcq4oi/",why:"Em pé, para fazer em qualquer lugar, até no trabalho. Postura melhor e menos dor nas costas. Sugestão de 10 vezes.",ex:[
+  {n:"Mãos na nuca, girar o tronco",r:10,s:2,g:1},
+  {n:"Uma mão na nuca, outra nas costas, girar",r:10,s:2,side:1,g:1},
+  {n:"Mãos entrelaçadas atrás, girar",r:10,s:2,g:1},
+  {n:"Mãos atrás, abrir o peito",r:10,s:2,g:1},
+  {n:"Uma mão atrás das costas",r:10,s:2,side:1,g:1},
+  {n:"Mão na parede, abrir o peito",r:10,s:2,side:1,g:1}]},
+ {id:"asanas",n:"Rotina de ásanas",by:"marianapigassi",url:"https://www.instagram.com/marianapigassi/reel/DXp-35ijKXp/",why:"Cinco posturas de yoga para o dia a dia. Respeite seu corpo. Sugestão de 30 s em cada uma.",ex:[
+  {n:"Agachamento aberto, dobrar à frente",r:8,s:3,g:1},
+  {n:"Agachamento com as mãos em prece",t:30,g:1},
+  {n:"Borboleta",t:30,g:1},
+  {n:"Sentada, joelhos de um lado para o outro",r:8,s:3,g:1},
+  {n:"Pernas abertas, inclinar à frente",t:30,g:1}]},
+ {id:"movvida",n:"Movimento é vida",by:"floripacalistenia",url:"https://www.instagram.com/floripacalistenia/reel/DQmLNz2Eb6D/",why:"Mobilidade e postura em pé. Sugestão de 10 vezes cada.",ex:[
+  {n:"Joelho ao peito",r:10,s:2,side:1,g:1},
+  {n:"Braços para cima, abrir o peito",r:10,s:2,g:1},
+  {n:"Mãos na nuca, cotovelos para trás",r:10,s:2,g:1},
+  {n:"Queixo para trás",r:10,s:2,g:1},
+  {n:"Braços cruzados, olhar para cima",r:10,s:2,g:1}]},
+ {id:"calis1",n:"Mobilidade no chão 1",by:"brazilcalisthenics",url:"https://www.instagram.com/brazilcalisthenics/reel/DPvt2diDCYF/",why:"Seis movimentos no chão. Sugestão de 30 s ou 8 vezes.",ex:[
+  {n:"Sentada nos calcanhares, dedos dobrados",t:30,g:1},
+  {n:"Camelo",t:30,g:1},
+  {n:"Ajoelhada, girar com os braços no chão",r:8,s:3,side:1,g:1},
+  {n:"Andar com as mãos até a prancha",r:8,s:4,g:1},
+  {n:"De bruços, girar a perna para trás",r:8,s:3,side:1,g:1},
+  {n:"Deitada de lado, girar o quadril",r:8,s:3,side:1,g:1}]},
+ {id:"calis2",n:"Mobilidade no chão 2",by:"brazilcalisthenics",url:"https://www.instagram.com/brazilcalisthenics/reel/DPjXSzXDl7f/",why:"Sete movimentos no chão. Sugestão de 30 s ou 8 vezes.",ex:[
+  {n:"Arco de bruços segurando os pés",t:20,g:1},
+  {n:"Afundo com giro, braço para o céu",r:8,s:3,side:1,g:1},
+  {n:"Quatro apoios com joelhos fora do chão",t:30,g:1},
+  {n:"Criança para prancha",r:8,s:4,g:1},
+  {n:"Cobra",t:30,g:1},
+  {n:"Deitada, cruzar a perna e girar",r:8,s:3,side:1,g:1},
+  {n:"Bebê feliz",t:30,g:1}]},
+ {id:"espacate",n:"Yoga para espacate",by:"brunabali",url:"https://www.instagram.com/brunabali/reel/CKH0TmKJ-bH/",why:"Passo a passo até a postura do espacate. Sugestão de 45 s em cada uma.",ex:[
+  {n:"Pernas cruzadas, descer o tronco com o peito aberto",t:45,side:1,g:1},
+  {n:"Sentada, pernas abertas, almofada no bumbum",t:45,g:1},
+  {n:"Afundo, calcanhar na linha do joelho",t:45,side:1,g:1},
+  {n:"Espacate (até onde der)",t:45,side:1,g:1}]},
+ {id:"dormir",n:"Yoga para dormir melhor",by:"brunabali",url:"https://www.instagram.com/brunabali/reel/CW_vP-mgUNa/",why:"Três posturas na cama para quando estiver cansada. Sugestão de 1 minuto cada.",ex:[
+  {n:"Deusa reclinada",t:60,g:1},
+  {n:"Postura do pombo",t:60,side:1,g:1},
+  {n:"Torção deitada",t:60,side:1,g:1}]},
+ {id:"dupla",n:"Alongamento em dupla para dormir",by:"haebbi_bubu",url:"https://www.instagram.com/haebbi_bubu/reel/DA267kyo7GU/",why:"Quatro alongamentos para fazer a dois antes de dormir, do ombro à lombar. Sugestão de 30 s cada.",ex:[
+  {n:"Costas com costas, abrir o ombro",h:"Abra o ombro sem torcer a lombar.",t:30,side:1,g:1},
+  {n:"Apoiada nas costas do outro, puxar o punho",t:30,g:1},
+  {n:"Com os pés, empurrar as costas para cima",t:30,g:1},
+  {n:"Deitar o tronco sobre as costas do outro",t:30,g:1}]}
+]},{id:"pernas",n:"Pernas e glúteos",d:"Parte interna da coxa, glúteos e a postura certa no stiff.",r:[
+ {id:"janefonda",n:"Jane Fonda",by:"coachnunzi",url:"https://www.instagram.com/coachnunzi/reel/C_TyPdQybdp/",why:"Um exercício só, para a parte interna da coxa. Ele pede 50 por perna, todo dia.",ex:[
+  {n:"Deitada de lado, subir a perna de baixo",r:50,s:1,side:1}]},
+ {id:"sumo",n:"Agachamento para a parte interna da coxa",by:"fernanda_miasiro",url:"https://www.instagram.com/fernanda_miasiro/reel/DXVInJHkRMx/",why:"O segredo é empurrar o chão para fora. De preferência descalça. 15 repetições e depois 10 pulsinhos lá embaixo.",ex:[
+  {n:"Agachamento aberto empurrando o chão para fora",r:15,s:2.5},
+  {n:"Pulsinhos lá embaixo",r:10,s:1}]},
+ {id:"joelhos",n:"Glúteos para proteger os joelhos",by:"athayogin",url:"https://www.instagram.com/athayogin/reel/DCP18MqRABc/",why:"Glúteo fraco sobrecarrega o joelho. Três movimentos de yoga. Ele fala em 30 vezes para o tigre; deixei os outros como sugestão.",ex:[
+  {n:"Deitada de lado, elevação do quadril",r:15,s:2,side:1,g:1},
+  {n:"Postura do tigre",h:"De quatro, leve o joelho ao peito e estique a perna para trás.",r:30,s:2,side:1},
+  {n:"De quatro, abrir a perna para o lado",r:15,s:2,side:1,g:1}]},
+ {id:"gluteoelast",n:"Glúteos com elástico",by:"zubalenok",url:"https://www.instagram.com/zubalenok/reel/C-FoSgAoWNR/",why:"Cinco exercícios com mini band. Ela mostra 15 vezes.",ex:[
+  {n:"Deitada, abrir os joelhos",r:15,s:2},
+  {n:"De quatro, chutar para trás e para cima",r:15,s:2,side:1},
+  {n:"De quatro, abrir a perna para o lado",r:15,s:2,side:1},
+  {n:"Deitada de lado, subir a perna",r:15,s:2,side:1},
+  {n:"Ponte com a perna para cima",r:15,s:2,side:1}]},
+ {id:"gluteocasa",n:"Treino de glúteos em casa",by:"mah_marchi",url:"https://www.instagram.com/mah_marchi/reel/DHWlhpOvhI6/",why:"Ela diz que 40 segundos de cada é o suficiente. Seis exercícios, em pé e no chão.",ex:[
+  {n:"Equilíbrio numa perna",t:40,side:1},
+  {n:"Agachamento",t:40},
+  {n:"Afundo apoiada na parede",t:40,side:1},
+  {n:"De quatro, chutar para cima",t:40,side:1},
+  {n:"De lado, apoiada no cotovelo, subir a perna",t:40,side:1},
+  {n:"Prancha lateral com a perna",t:40,side:1}]},
+ {id:"coxaint",n:"Coxa interna durinha",by:"proftalitarocha",url:"https://www.instagram.com/proftalitarocha/reel/DVbPu5yEX_6/",why:"Três variações de sumô (15 vezes) e um circuito de 40 s por exercício, com 20 s de descanso. Repita a sequência 3 a 4 vezes.",rounds:3,ex:[
+  {n:"Sumô devagar",r:15,s:3},
+  {n:"Sumô em dois tempos",r:15,s:3},
+  {n:"Sumô inclinando o tronco à frente",r:15,s:3},
+  {n:"Agachamento com joelho no cotovelo",t:40},
+  {n:"Agachamento segurando",t:40},
+  {n:"Sobe e bate palma em cima da cabeça",t:40},
+  {n:"Agachamento com chute frontal",t:40}]},
+ {id:"stiff",n:"Stiff, sumô e terra",by:"liriafreitaspersonal / viviamato",url:"https://www.instagram.com/liriafreitaspersonal/reel/C5p5vEEOmbR/",why:"Com halteres. O primeiro mostra a dica da parede para acertar a postura do stiff; os outros comparam stiff, sumô e terra. Os vídeos não dizem quantas vezes, então deixei 3 séries de 12 como sugestão. O vídeo do stiff do personal_jeffalves era repetido e ficou de fora.",ex:[
+  {n:"Dica: stiff encostando o bumbum na parede",h:"Pés colados na parede, um passo à frente, desça jogando o quadril para trás até tocar a parede.",r:10,s:3,g:1,c:3},
+  {n:"Stiff",r:12,s:3,sets:3,g:1,c:0},
+  {n:"Levantamento sumô",r:12,s:3,sets:3,g:1,c:1},
+  {n:"Levantamento terra",r:12,s:3,sets:3,g:1,c:2}]}
+]},{id:"completos",n:"Treinos completos e cardio",d:"Do HIIT de 2 minutos ao treino de 25 minutos com halteres, e cardio sem impacto para o joelho.",r:[
+ {id:"hiit",n:"Burpee, polichinelo, corrida e flexão",by:"kleincarlos",url:"https://www.instagram.com/kleincarlos/reel/DDJGcO_t5P6/",why:"Um HIIT curtinho: 30 s de cada exercício. Repita a sequência 4 vezes.",rounds:4,ex:[
+  {n:"Burpee",t:30},{n:"Polissalto",t:30},{n:"Corrida no lugar",t:30},{n:"Flexão de braço",t:30}]},
+ {id:"joelhododoi",n:"Cardio que não dói o joelho",by:"lazarosouto",url:"https://www.instagram.com/lazarosouto/reel/DWjMOQ4jrRr/",why:"Cardio sem impacto, para quem tem o joelho sensível. 30 s cada. O vídeo não diz quantas voltas, então deixei 3.",rounds:3,ex:[
+  {n:"Mãos na cabeça, elevar o joelho",t:30},{n:"Mãos na cabeça, joelho cruzado",t:30}]},
+ {id:"dozemin",n:"12 minutos no lugar da caminhada",by:"mario.and.fit",url:"https://www.instagram.com/mario.and.fit/reel/Cu0p2lFgod6/",why:"Cinco exercícios, 3 vezes de 30 s cada. Dá para fazer com ou sem impacto.",rounds:3,ex:[
+  {n:"Corrida tapa no joelho",t:30},{n:"Agachamento com salto",t:30},{n:"Corrida tapa no pé",t:30},{n:"Agachamento tocando o chão",t:30},{n:"Escalador",t:30}]},
+ {id:"whind",n:"Treino do Whindersson",by:"andrefroedoficial",url:"https://www.instagram.com/andrefroedoficial/reel/Cv2Yp6HguHv/",why:"Cardio de 1 minuto por exercício. O vídeo não diz quantas voltas, então deixei 3.",rounds:3,ex:[
+  {n:"Polichinelo",t:60},{n:"Corrida chutando o bumbum",t:60},{n:"Corrida elevando os joelhos",t:60},{n:"Escalada",t:60}]},
+ {id:"falsamagra",n:"Falsa magra, em casa",by:"timelibia",url:"https://www.instagram.com/timelibia/reel/DEfS8SVuYVc/",why:"Cinco movimentos em pé, para fazer sem sair de casa. O vídeo não diz o tempo, então deixei 40 s cada e 3 voltas.",rounds:3,ex:[
+  {n:"Agachamento",t:40,g:1},{n:"Mãos na cabeça, joelho alternado",t:40,g:1},{n:"Andar para frente e para trás",t:40,g:1},{n:"Joelho alto com os braços",t:40,g:1},{n:"Meio agachamento pulando",t:40,g:1}]},
+ {id:"halteres",n:"Corpo todo com halteres",by:"marielaxfit",url:"https://www.instagram.com/marielaxfit/reel/DYX84VePPYA/",why:"Quatro exercícios com halteres, 10 de cada, 3 voltas. Escolha um peso que desafie sem perder a postura.",rounds:3,ex:[
+  {n:"Agachamento com um halter, alternando o braço",r:10,s:3},{n:"Halteres do chão até acima da cabeça",r:10,s:3},{n:"Agachamento com giro do halter na cabeça",r:10,s:3},{n:"Agachamento e joelho alternado",r:10,s:3}]},
+ {id:"tresem1",n:"Treino 3 em 1, 25 min",by:"tabatachang",url:"https://www.instagram.com/tabatachang/reel/DdjhyuXxsGV/",why:"Glúteo, perna e abdômen com halteres. Aquecimento e quatro blocos de 6 min. Se terminar o bloco antes, descanse. Cada exercício tem 2 séries.",ex:[
+  {n:"Escalador (aquecimento)",r:20,s:1,sets:2},
+  {n:"Frog pump (aquecimento)",r:10,s:2,sets:2},
+  {n:"Agachamento com passo lateral",r:6,s:3,side:1,sets:2},
+  {n:"Agachamento com salto",r:10,s:2,sets:2},
+  {n:"Flexão nórdica reversa (ou sumô)",r:10,s:3,sets:2},
+  {n:"Isometria na parede",t:20,sets:2},
+  {n:"Glúteo cruzando a perna estendida",r:10,s:2,side:1,sets:2},
+  {n:"Elevação pélvica no banco, segurando 2 s",r:12,s:3,sets:2},
+  {n:"Afundo com salto (ou avanço alternado)",r:8,s:2,side:1,sets:2},
+  {n:"Agachamento lateral e passada para trás",r:6,s:3,side:1,sets:2},
+  {n:"Agachamento com pés retos e stiff",r:10,s:3,sets:2},
+  {n:"Prancha",t:30,sets:2},
+  {n:"Abdominal remador",r:10,s:2,sets:2},
+  {n:"Abdominal passando os pés pela garrafa",r:10,s:2,sets:2},
+  {n:"Abdominal infra",r:12,s:2,sets:2}]},
+ {id:"triceps",n:"Tríceps em casa",by:"aurelioalfieri",url:"https://www.instagram.com/aurelioalfieri/reel/CuonOthA_Pc/",why:"Com um bastão ou cabo de vassoura. 30 vezes cada, 3 vezes por semana.",ex:[
+  {n:"Bastão atrás, abrir o peito e movimentos curtinhos",r:30,s:1},
+  {n:"Bastão atrás da cabeça, levar para cima",r:30,s:1.5}]}
+]}];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const dur=e=>(e.t?e.t:e.r*(e.s||2))*parts(e);
+const fmt=s=>s>=60?Math.floor(s/60)+" min"+(s%60?" "+Math.round(s%60)+" s":""):Math.round(s)+" s";
+const total=r=>R&&r.ex.reduce((a,e)=>a+dur(e),0)*(r.rounds||1);
+const amount=e=>(e.sets?e.sets+" × ":"")+(e.t?fmt(e.t):e.r+" vezes")+(e.side?" por lado":"")+(e.g?" · sugestão":"");
+
+let gi=Math.max(0,G.findIndex(g=>g.id===store.get("grupo","acordar")));let R=G[gi].r;
+let ri=Math.max(0,R.findIndex(r=>r.id===store.get("rotina-"+G[gi].id,store.get("rotina",""))));
+let i=0,round=1,side=1,count=0,left=0,phase="ready",timer=null,last=0,acc=0;
+const parts=e=>(e.side?2:1)*(e.sets||1);
+const pace=store.get("ritmo",{});
+let restSec=+store.get("descanso",15);$("rest").value=String(restSec);
+let sound=store.get("som","on");$("sound").value=sound;
+
+/* GIFs salvos neste navegador (IndexedDB) */
+let db=null;const urls={};
+const idb=new Promise(res=>{try{const q=indexedDB.open("acordar-gifs",1);q.onupgradeneeded=()=>q.result.createObjectStore("g");q.onsuccess=()=>{db=q.result;res()};q.onerror=()=>res()}catch(e){res()}});
+const key=()=>R[ri].id+"-"+(ex().c??i);
+function getGif(k){return new Promise(res=>{if(!db)return res(null);try{const q=db.transaction("g").objectStore("g").get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})}
+function putGif(k,b){return new Promise(res=>{if(!db)return res();try{const t=db.transaction("g","readwrite");t.objectStore("g").put(b,k);t.oncomplete=res;t.onerror=res}catch(e){res()}})}
+
+let actx=null;
+function beep(f=880,d=.08,v=.15){if(sound!=="on")return;try{actx=actx||new AudioContext();const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.value=v;o.connect(g).connect(actx.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+d);o.stop(actx.currentTime+d+.02)}catch(e){}}
+
+const ex=()=>R[ri].ex[i];
+const spr=()=>pace[key()]||ex().s||2;
+
+function groups(){$("groups").innerHTML=G.map((g,k)=>`<button aria-pressed="${k===gi}" data-k="${k}">${esc(g.n)}</button>`).join("");$("gtitle").textContent=G[gi].n;$("gsub").textContent=G[gi].d+" Escolha uma rotina, aperte começar e siga o número.";document.title=G[gi].n}
+function chips(){$("chips").innerHTML=R.map((r,k)=>`<button aria-pressed="${k===ri}" data-k="${k}">${esc(r.n)}<small>${fmt(total(r))}</small></button>`).join("")}
+function list(){const r=R[ri];$("rtitle").textContent=r.n;$("rsub").textContent=r.why+" "+r.ex.length+" exercícios, cerca de "+fmt(total(r))+(r.rounds?" em "+r.rounds+" rodadas":"")+".";
+ $("steps").innerHTML=r.ex.map((e,k)=>`<li><button data-k="${k}" aria-current="${k===i}"><b>${k+1}</b><span>${esc(e.n)}</span><small>${esc(amount(e))}</small></button></li>`).join("");
+ $("credit").innerHTML=`Vídeo original: <a href="${esc(r.url)}" target="_blank" rel="noopener">@${esc(r.by)} no Instagram</a>.`}
+
+async function media(){const e=ex(),k=key();await idb;const b=await getGif(k);if(k!==key())return;
+ if(urls[k])URL.revokeObjectURL(urls[k]);
+ if(b){urls[k]=URL.createObjectURL(b);const vid=/^video/.test(b.type);
+  $("media").innerHTML=(vid?`<video src="${urls[k]}" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover"></video>`:`<img src="${urls[k]}" alt="${esc(e.n)}">`)+`<span class="tag">${i+1} de ${R[ri].ex.length}</span><button class="swap" id="add">Trocar GIF</button>`}
+ else{const ph=`<div class="ph"><div class="num">${i+1}</div><p>${esc(e.n)}</p><div class="acts"><button class="ghost" id="add">Adicionar GIF</button><a class="ghost" href="${esc(R[ri].url)}" target="_blank" rel="noopener">Ver vídeo</a></div></div>`;
+  $("media").innerHTML=`<video src="clipes/${k}.mp4" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:cover"></video><span class="tag">${i+1} de ${R[ri].ex.length}</span>`;
+  const v=$("media").querySelector("video");v.onerror=()=>{if(k===key())$("media").innerHTML=ph}}}
+function _unused(){ if(0) $("media").innerHTML=`<div class="ph"><div class="num">${i+1}</div><p>${esc(e.n)}</p><div class="acts"><button class="ghost" id="add">Adicionar GIF</button><a class="ghost" href="${esc(R[ri].url)}" target="_blank" rel="noopener">Ver vídeo</a></div></div>`}
+
+function show(){const e=ex(),r=R[ri],n=r.ex.length;
+ $("name").textContent=e.n;$("how").textContent=e.h||"";
+ $("pos").textContent=`Exercício ${i+1} de ${n}`;$("round").textContent=r.rounds?`Rodada ${round} de ${r.rounds}`:"";
+ const done=((round-1)*n+i)/(n*(r.rounds||1));$("prog").style.width=(done*100)+"%";
+ $("tempoBox").style.visibility=e.t?"hidden":"visible";$("tempo").textContent=spr().toFixed(1).replace(".",",")+" s";
+ document.querySelectorAll("#steps button").forEach(b=>b.setAttribute("aria-current",+b.dataset.k===i));
+ paint()}
+function paint(){const e=ex(),c=$("counter");c.classList.toggle("rest",phase==="rest");
+ let big,unit,frac;
+ if(phase==="rest"){big=Math.ceil(left);unit="descanso · a seguir: "+nextName();frac=1-left/restSec;$("side").textContent=""}
+ else if(e.t){big=Math.ceil(left);unit="segundos";frac=1-left/e.t;$("side").textContent=plabel(e)}
+ else{big=count;unit=`de ${e.r}`;frac=count/e.r;$("side").textContent=plabel(e)}
+ if(phase==="ready"){if(e.t){big=e.t;frac=0}}
+ $("big").textContent=big;$("unit").textContent=unit;$("arc").style.strokeDashoffset=100-Math.min(1,Math.max(0,frac))*100;
+ $("play").textContent=phase==="run"||phase==="rest"?"Pausar":phase==="paused"?"Continuar":"Começar"}
+function plabel(e){if(parts(e)<2)return "";if(e.sets&&!e.side)return `Série ${side} de ${e.sets}`;if(e.side&&!e.sets)return `Lado ${side} de 2`;return `Parte ${side} de ${parts(e)}`}
+function nextName(){const r=R[ri];if(i+1<r.ex.length)return r.ex[i+1].n;return r.ex[0].n}
+
+function reset(){const e=ex();side=1;count=0;left=e.t||0;acc=0}
+function go(k,keep){const r=R[ri];i=k;if(!keep){phase=phase==="run"||phase==="rest"?"run":"ready"}reset();show();media()}
+function finishEx(){beep(660,.25,.2);const r=R[ri];
+ if(i+1<r.ex.length){if(restSec){phase="rest";left=restSec;paint()}else{go(i+1,1)}}
+ else if(r.rounds&&round<r.rounds){round++;if(restSec){phase="rest";left=restSec;i=-1;paint()}else{i=-1;go(0,1)}}
+ else{stop();phase="end";$("big").textContent="✓";$("unit").textContent="rotina completa";$("arc").style.strokeDashoffset=0;$("play").textContent="Recomeçar";$("prog").style.width="100%"}}
+function sideDone(){const e=ex();if(side<parts(e)){side++;count=0;left=e.t||0;acc=0;beep(520,.2);paint();return true}return false}
+function tick(now){if(phase!=="run"&&phase!=="rest"){timer=null;return}const dt=(now-last)/1000;last=now;const e=ex();
+ if(phase==="rest"){const was=Math.ceil(left);left-=dt;if(Math.ceil(left)!==was&&left<=3&&left>0)beep(990,.06);if(left<=0){phase="run";const r=R[ri];i=(i+1)%r.ex.length;reset();show();media()}else paint()}
+ else if(e.t){const was=Math.ceil(left);left-=dt;if(Math.ceil(left)!==was&&left<=3&&left>0)beep(990,.06);if(left<=0){if(!sideDone())finishEx()}else paint()}
+ else{acc+=dt;if(acc>=spr()){acc-=spr();count++;beep(740,.05,.08);if(count>=e.r){if(!sideDone())finishEx()}else paint()}}
+ timer=requestAnimationFrame(tick)}
+function start(){if(phase==="end"){round=1;go(0)}phase="run";last=performance.now();if(!timer)timer=requestAnimationFrame(tick);paint();lock()}
+function stop(){if(timer)cancelAnimationFrame(timer);timer=null}
+let wl=null;async function lock(){try{wl=wl||await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>wl=null)}catch(e){}}
+
+$("play").onclick=()=>{try{actx=actx||new AudioContext();actx.resume()}catch(e){}
+ if(phase==="run"||phase==="rest"){phase="paused";stop();paint()}else start()};
+$("counter").onclick=()=>{const e=ex();if(phase==="rest"){left=0;return}if(e.t||phase==="end")return;count++;acc=0;beep(740,.05,.08);if(count>=e.r){if(!sideDone())finishEx()}else paint()};
+$("next").onclick=()=>{const r=R[ri];if(i+1<r.ex.length)go(i+1);else if(r.rounds&&round<r.rounds){round++;go(0)}};
+$("prev").onclick=()=>{if(i>0)go(i-1);else if(round>1){round--;go(R[ri].ex.length-1)}};
+$("slower").onclick=()=>{pace[key()]=Math.min(8,spr()+.5);store.set("ritmo",pace);show()};
+$("faster").onclick=()=>{pace[key()]=Math.max(.5,spr()-.5);store.set("ritmo",pace);show()};
+$("groups").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;stop();gi=+b.dataset.k;R=G[gi].r;store.set("grupo",G[gi].id);ri=Math.max(0,R.findIndex(r=>r.id===store.get("rotina-"+G[gi].id,"")));i=0;round=1;phase="ready";groups();chips();list();reset();show();media()};
+$("chips").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;stop();ri=+b.dataset.k;store.set("rotina-"+G[gi].id,R[ri].id);i=0;round=1;phase="ready";chips();list();reset();show();media()};
+$("steps").onclick=ev=>{const b=ev.target.closest("button");if(b)go(+b.dataset.k)};
+$("rest").onchange=e=>{restSec=+e.target.value;store.set("descanso",restSec)};
+$("sound").onchange=e=>{sound=e.target.value;store.set("som",sound)};
+$("media").onclick=ev=>{if(ev.target.id==="add")$("file").click()};
+$("file").onchange=async ev=>{const f=ev.target.files[0];ev.target.value="";if(!f)return;await idb;await putGif(key(),f);media()};
+$("bulk").onclick=()=>$("files").click();
+async function unzip(f){const u=new Uint8Array(await f.arrayBuffer()),d=new DataView(u.buffer),out=[];let p=0;
+ while(p+30<=u.length&&d.getUint32(p,true)===0x04034b50){const m=d.getUint16(p+8,true),cs=d.getUint32(p+18,true),nl=d.getUint16(p+26,true),el=d.getUint16(p+28,true);
+  const name=new TextDecoder().decode(u.subarray(p+30,p+30+nl)),st=p+30+nl+el;
+  if(m===0&&!/\/$/.test(name))out.push(new File([u.slice(st,st+cs)],name.split("/").pop(),{type:/\.mp4$/i.test(name)?"video/mp4":/\.gif$/i.test(name)?"image/gif":"video/webm"}));p=st+cs}
+ return out}
+$("files").onchange=async ev=>{let fs=[];for(const f of ev.target.files){if(/\.zip$/i.test(f.name)){try{fs=fs.concat(await unzip(f))}catch(e){}}else fs.push(f)}ev.target.value="";await idb;let n=0;
+ for(const f of fs){const m=f.name.match(/treino-([a-z0-9]+)-(\d+)/i);if(!m)continue;const r=G.flatMap(g=>g.r).find(x=>x.id===m[1]);const k=+m[2]-1;if(!r||!r.ex[k])continue;await putGif(r.id+"-"+k,f);n++}
+ $("bulk").textContent=n?n+" clipes importados":"Nenhum clipe reconhecido";media()};
+document.addEventListener("keydown",e=>{if(e.target.closest("select"))return;if(e.key===" "){e.preventDefault();$("play").click()}else if(e.key==="ArrowRight")$("next").click();else if(e.key==="ArrowLeft")$("prev").click()});
+
+groups();chips();list();reset();show();media();
+}
+</script>
+</body>
+</html>
