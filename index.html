@@ -67,7 +67,7 @@ a.ghost{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;bo
 .ring>div{max-width:68%}.ring em{font-style:normal;font-size:14px;color:var(--mute);display:block;text-align:center;line-height:1.3}
 .counter.rest .ring em,.counter.rest .ring span{color:#7fd1a8}
 .ctrls{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.play{min-width:130px;font-size:17px;color:var(--bg);background:var(--sun);box-shadow:var(--upsm)}
+.play{min-width:130px;font-size:17px;color:#1d1f23;background:var(--sun);box-shadow:var(--upsm)}
 .play:active{box-shadow:inset 3px 3px 7px rgba(0,0,0,.35)}
 .sec{background:var(--bg)}
 .tempo{display:flex;align-items:center;gap:8px;margin-left:auto;color:var(--mute);font-size:14px;padding:6px 6px 6px 16px;border-radius:999px;box-shadow:var(--insm)}
@@ -92,7 +92,7 @@ footer a{color:var(--ink)}
 .dock{display:contents}
 @media(max-width:760px){
  body{padding-bottom:150px}
- .dock{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;padding:12px;border-radius:32px;background:rgba(31,33,37,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.55),-3px -3px 10px var(--hi)}
+ .dock{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;padding:12px;border-radius:32px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.55),-3px -3px 10px var(--hi)}
  .dock .counter{min-height:0;width:112px;height:112px;padding:6px;border-radius:50%;flex:none;grid-row:span 2}
  .dock .ring{width:100%;box-shadow:var(--upsm)}
  .dock .ring b{font-size:38px}
@@ -105,11 +105,30 @@ footer a{color:var(--ink)}
  .dock .tempo{grid-column:1/-1;padding:4px 4px 4px 12px;font-size:13px}
  .dock .tempo button{min-width:36px;min-height:36px}
 }
+:root[data-theme=light]{color-scheme:light;--bg:#e4e6ea;--hi:#ffffff;--lo:#b9bdc5;--ink:#1d1f23;--mute:#6b7079;--line:#cfd2d8;--glass:rgba(228,230,234,.9)}
+:root{--glass:rgba(31,33,37,.9)}
+.tag,.swap{background:var(--glass)!important}
+.cfgbtn{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:60;width:48px;height:48px;padding:0;display:grid;place-items:center;color:var(--ink)}
+.cfgbtn[aria-expanded=true]{box-shadow:var(--in)}.cfgbtn[aria-expanded=true] svg{transform:rotate(180deg)}.cfgbtn svg{transition:transform .2s}
+.cfg{position:fixed;top:calc(max(14px,env(safe-area-inset-top)) + 60px);right:14px;z-index:60;width:min(320px,calc(100vw - 28px));background:var(--bg);border-radius:28px;padding:18px;box-shadow:var(--up),0 18px 40px rgba(0,0,0,.35);display:grid;gap:14px}
+.cfg[hidden]{display:none}
+.cfg h3{margin:0 0 2px;font:500 18px Archivo,Inter,sans-serif;font-stretch:125%}
+.cfg label{display:grid;gap:6px;color:var(--mute);font-size:14px}
+.cfg select{min-height:44px;border-radius:999px;border:0;background:var(--bg);padding:0 14px;font-size:15px;box-shadow:var(--insm);color:var(--ink)}
+header .wrap{padding-right:56px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 section.list{display:none}
 </style>
+<script>document.documentElement.dataset.theme=localStorage.getItem("tema")||"dark"</script>
 </head>
 <body>
+<button class="cfgbtn" id="cfgBtn" aria-label="Configurações" aria-expanded="false" aria-controls="cfg"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div class="cfg" id="cfg" hidden>
+  <h3>Configurações</h3>
+  <label><span>Som</span><select id="sound"><option value="on" selected>ligado</option><option value="off">desligado</option></select></label>
+  <label><span>Tema</span><select id="theme"><option value="dark" selected>escuro</option><option value="light">claro</option></select></label>
+  <label><span>Descanso entre exercícios</span><select id="rest"><option value="0">sem descanso</option><option value="10">10 s</option><option value="15" selected>15 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option></select></label>
+</div>
 <header class="band"><div class="wrap">
 <div class="groups" id="groups" role="group" aria-label="Grupos"></div>
 <h1 id="gtitle">Acordar o corpo</h1>
@@ -145,11 +164,7 @@ section.list{display:none}
 <h2 id="rtitle"></h2>
 <p class="sub" id="rsub"></p>
 <ol id="steps"></ol>
-<div class="opts">
-  <label>Descanso entre exercícios <select id="rest"><option value="0">sem descanso</option><option value="10">10 s</option><option value="15" selected>15 s</option><option value="30">30 s</option></select></label>
-  <button class="sec" id="bulk" hidden>Importar clipes</button>
-  <label>Som <select id="sound"><option value="on" selected>ligado</option><option value="off">desligado</option></select></label>
-</div>
+<button class="sec" id="bulk" hidden>Importar clipes</button>
 <p class="note">Toque no número para contar no seu ritmo. Os números com "sugestão" não aparecem no vídeo: coloquei um valor comum para esse tipo de exercício.</p>
 </div></section>
 
@@ -555,6 +570,10 @@ $("groups").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;stop()
 $("chips").onclick=ev=>{const b=ev.target.closest("button");if(!b)return;stop();ri=+b.dataset.k;store.set("rotina-"+G[gi].id,R[ri].id);i=0;round=1;phase="ready";chips();list();reset();show();media()};
 $("steps").onclick=ev=>{const b=ev.target.closest("button");if(b)go(+b.dataset.k)};
 $("rest").onchange=e=>{restSec=+e.target.value;store.set("descanso",restSec)};
+$("theme").value=document.documentElement.dataset.theme;
+$("theme").onchange=e=>{document.documentElement.dataset.theme=e.target.value;localStorage.setItem("tema",e.target.value);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=e.target.value==="light"?"#e4e6ea":"#1f2125"};
+$("cfgBtn").onclick=()=>{const c=$("cfg"),o=c.hidden;c.hidden=!o;$("cfgBtn").setAttribute("aria-expanded",String(o))};
+document.addEventListener("click",e=>{if(!$("cfg").hidden&&!e.target.closest("#cfg,#cfgBtn")){$("cfg").hidden=true;$("cfgBtn").setAttribute("aria-expanded","false")}});
 $("sound").onchange=e=>{sound=e.target.value;store.set("som",sound)};
 $("media").onclick=ev=>{if(ev.target.id==="add")$("file").click()};
 $("file").onchange=async ev=>{const f=ev.target.files[0];ev.target.value="";if(!f)return;await idb;await putGif(key(),f);media()};
