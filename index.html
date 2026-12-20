@@ -133,9 +133,10 @@ header .wrap{padding-right:56px}
 @media(max-width:760px){.glabel{margin-top:22px}.groups{gap:16px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 6%,#000 94%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 6%,#000 94%,transparent 100%)}.groups button{font-size:20px;padding:15px 24px}}
 .sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .groups{margin-bottom:18px}
-.groups,.glabel{box-sizing:border-box;width:100vw!important;max-width:100vw!important;margin-right:0!important}
+.groups,.glabel,.clabel{box-sizing:border-box;width:100vw!important;max-width:100vw!important;margin-right:0!important}
 .groups{padding-left:50vw;padding-right:50vw}
-.clabel{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 0 -4px 4px}
+.clabel{font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);margin:0 0 -4px;text-align:center}
+.chips>:first-child{margin-left:auto}.chips>:last-child{margin-right:auto}
 section.list{display:none}
 </style>
 <script>document.documentElement.dataset.theme=localStorage.getItem("tema")||"dark"</script>
@@ -592,7 +593,7 @@ $("slower").onclick=()=>{pace[key()]=Math.min(8,spr()+.5);store.set("ritmo",pace
 $("faster").onclick=()=>{pace[key()]=Math.max(.5,spr()-.5);store.set("ritmo",pace);show()};
 const gEl=$("groups");let gT;
 function gScale(){const bs=[...gEl.children];if(!bs.length)return;const cx=gEl.scrollLeft+gEl.clientWidth/2,R=Math.max(250,Math.min(gEl.clientWidth,760)*0.42);const m=bs.map(b=>{const c=b.offsetLeft+b.offsetWidth/2,d=Math.min(1,Math.abs(c-cx)/R);return{b,c,w:b.offsetWidth,sc:1-0.58*d,op:1-0.6*d}});let ci=0;m.forEach((q,k)=>{if(Math.abs(q.c-cx)<Math.abs(m[ci].c-cx))ci=k});const go=dir=>{let acc=0;for(let k=ci+dir;k>=0&&k<m.length;k+=dir){const p=m[k-dir],q=m[k];acc+=(p.w*(1-p.sc)+q.w*(1-q.sc))/2;q.tx=-dir*acc}};m[ci].tx=0;go(1);go(-1);for(const q of m){q.b.style.setProperty("--s",q.sc.toFixed(3));q.b.style.setProperty("--o",q.op.toFixed(3));q.b.style.setProperty("--tx",q.tx.toFixed(1)+"px")}}
-function gAlign(){for(const el of [gEl,$("glabel")]){el.style.marginLeft="0px";const l=el.getBoundingClientRect().left;el.style.marginLeft=(-l)+"px"}}
+function gAlign(){for(const el of [gEl,$("glabel"),$("clabel")]){el.style.marginLeft="0px";const l=el.getBoundingClientRect().left;el.style.marginLeft=(-l)+"px"}}
 function gCenter(smooth){gAlign();const b=gEl.children[gi];if(b)gEl.scrollTo({left:b.offsetLeft+b.offsetWidth/2-gEl.clientWidth/2,behavior:smooth?"smooth":"auto"});requestAnimationFrame(gScale)}
 function gPick(){const r=gEl.getBoundingClientRect(),c=r.left+r.width/2;let best=gi,bd=1e9;[...gEl.children].forEach((b,k)=>{const br=b.getBoundingClientRect(),d=Math.abs(br.left+br.width/2-c);if(d<bd){bd=d;best=k}});if(best!==gi)pickGroup(best)}
 gEl.addEventListener("scroll",()=>{requestAnimationFrame(gScale);clearTimeout(gT);gT=setTimeout(gPick,160)},{passive:true});
