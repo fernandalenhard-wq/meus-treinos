@@ -89,6 +89,22 @@ ol button[aria-current=true] b{color:var(--sun)}
 footer{color:var(--mute);font-size:13px}
 footer a{color:var(--ink)}
 @media(max-width:760px){.groups{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:10px 4px 14px;margin:0 -4px 8px}.groups button{flex:none}.ctrls>button{flex:1;padding:0 10px}.play{min-width:0}.tempo{margin-left:0;width:100%;justify-content:space-between}}
+.dock{display:contents}
+@media(max-width:760px){
+ body{padding-bottom:150px}
+ .dock{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:50;padding:12px;border-radius:32px;background:rgba(31,33,37,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.55),-3px -3px 10px var(--hi)}
+ .dock .counter{min-height:0;width:112px;height:112px;padding:6px;border-radius:50%;flex:none;grid-row:span 2}
+ .dock .ring{width:100%;box-shadow:var(--upsm)}
+ .dock .ring b{font-size:38px}
+ .dock .ring span,.dock .ring em{font-size:11px;line-height:1.2}
+ .dock .ctrls{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px}
+ .dock .ctrls>button{padding:0;font-size:16px;min-height:48px}
+ .dock #prev,.dock #next{font-size:0}
+ .dock #prev::before,.dock #next::before{font-size:22px;line-height:1}
+ .dock #prev::before{content:"‹"}.dock #next::before{content:"›"}
+ .dock .tempo{grid-column:1/-1;padding:4px 4px 4px 12px;font-size:13px}
+ .dock .tempo button{min-width:36px;min-height:36px}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 section.list{display:none}
 </style>
@@ -109,6 +125,7 @@ section.list{display:none}
     <div class="bar"><i id="prog"></i></div>
     <h2 id="name"></h2>
     <p class="how" id="how"></p>
+    <div class="dock">
     <button class="counter" id="counter" aria-label="Contar uma repetição">
       <div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" id="arc" cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg>
         <div><span class="side" id="side"></span><b id="big">0</b><em id="unit"></em></div></div>
@@ -118,6 +135,7 @@ section.list{display:none}
       <button class="play" id="play">Começar</button>
       <button class="sec" id="next" aria-label="Próximo exercício">Próximo</button>
       <div class="tempo" id="tempoBox"><span>Ritmo</span><button id="slower" aria-label="Mais devagar">−</button><span id="tempo"></span><button id="faster" aria-label="Mais rápido">+</button></div>
+    </div>
     </div>
   </div>
 </div>
