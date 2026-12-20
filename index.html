@@ -32,7 +32,7 @@ header p{margin:0 0 18px;color:var(--mute);max-width:60ch}
 .groups{display:flex;gap:10px;margin-bottom:22px;flex-wrap:wrap}
 .groups button{font-weight:500;font-size:15px;color:var(--mute)}
 .groups button[aria-pressed=true]{box-shadow:var(--in);color:var(--ink)}
-.chips{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:10px 4px 14px;margin:0 -4px}
+.chips{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:14px 18px 20px;margin:-4px -18px -6px}
 .chips button{flex:none;color:var(--mute)}
 .chips button[aria-pressed=true]{box-shadow:var(--in);color:var(--ink)}
 .chips button[aria-pressed=true]::before{content:"";display:inline-block;width:7px;height:7px;border-radius:9px;background:var(--sun);margin-right:8px;vertical-align:2px}
@@ -88,7 +88,7 @@ ol button[aria-current=true] b{color:var(--sun)}
 .note{font-size:13px;color:var(--mute);margin-top:22px;max-width:80ch}
 footer{color:var(--mute);font-size:13px}
 footer a{color:var(--ink)}
-@media(max-width:760px){.groups{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:10px 4px 14px;margin:0 -4px 8px}.groups button{flex:none}.ctrls>button{flex:1;padding:0 10px}.play{min-width:0}.tempo{margin-left:0;width:100%;justify-content:space-between}}
+@media(max-width:760px){.groups{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:14px 18px 20px;margin:-4px -18px 2px}.groups button{flex:none}.ctrls>button{flex:1;padding:0 10px}.play{min-width:0}.tempo{margin-left:0;width:100%;justify-content:space-between}}
 .dock{display:contents}
 @media(max-width:760px){
  body{padding-bottom:150px}
@@ -120,7 +120,8 @@ footer a{color:var(--ink)}
 .seg button:active{box-shadow:none}
 .seg button[aria-pressed=true]{color:var(--ink)}
 .seg.num button[aria-pressed=true]{color:var(--sun);font-weight:700}
-.chips,.groups{--fl:0px;--fr:56px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%)}
+.chips,.groups{--fl:0px;--fr:56px}
+.chips.ov,.groups.ov{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%)}
 .cfg h3{margin:0 0 2px;font:500 18px Archivo,Inter,sans-serif;font-stretch:125%}
 header .wrap{padding-right:56px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -584,7 +585,7 @@ $("theme").value=document.documentElement.dataset.theme;
 $("theme").onchange=e=>{document.documentElement.dataset.theme=e.target.value;localStorage.setItem("tema",e.target.value);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=e.target.value==="light"?"#e4e6ea":"#1f2125"};
 $("cfgBtn").onclick=()=>{const c=$("cfg"),o=c.hidden;c.hidden=!o;$("cfgBtn").setAttribute("aria-expanded",String(o))};
 document.addEventListener("click",e=>{if(!$("cfg").hidden&&!e.target.closest("#cfg,#cfgBtn")){$("cfg").hidden=true;$("cfgBtn").setAttribute("aria-expanded","false")}});
-const fade=el=>{const m=el.scrollWidth-el.clientWidth;el.style.setProperty("--fl",el.scrollLeft>4?"40px":"0px");el.style.setProperty("--fr",m-el.scrollLeft>4?"56px":"0px")};
+const fade=el=>{const m=el.scrollWidth-el.clientWidth;el.classList.toggle("ov",m>4);el.style.setProperty("--fl",el.scrollLeft>4?"40px":"0px");el.style.setProperty("--fr",m-el.scrollLeft>4?"56px":"0px")};
 ["chips","groups"].forEach(id=>{const el=$(id);el.addEventListener("scroll",()=>fade(el),{passive:true});new ResizeObserver(()=>fade(el)).observe(el);new MutationObserver(()=>requestAnimationFrame(()=>fade(el))).observe(el,{childList:true})});
 $("sound").onchange=e=>{sound=e.target.value;store.set("som",sound)};
 document.querySelectorAll(".seg").forEach(seg=>{const sel=$(seg.dataset.for),bs=[...seg.querySelectorAll("button")];seg.style.setProperty("--n",bs.length);
