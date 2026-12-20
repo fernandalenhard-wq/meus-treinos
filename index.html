@@ -120,6 +120,7 @@ footer a{color:var(--ink)}
 .seg button:active{box-shadow:none}
 .seg button[aria-pressed=true]{color:var(--ink)}
 .seg.num button[aria-pressed=true]{color:var(--sun);font-weight:700}
+.chips,.groups{--fl:0px;--fr:56px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%)}
 .cfg h3{margin:0 0 2px;font:500 18px Archivo,Inter,sans-serif;font-stretch:125%}
 header .wrap{padding-right:56px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -583,6 +584,8 @@ $("theme").value=document.documentElement.dataset.theme;
 $("theme").onchange=e=>{document.documentElement.dataset.theme=e.target.value;localStorage.setItem("tema",e.target.value);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=e.target.value==="light"?"#e4e6ea":"#1f2125"};
 $("cfgBtn").onclick=()=>{const c=$("cfg"),o=c.hidden;c.hidden=!o;$("cfgBtn").setAttribute("aria-expanded",String(o))};
 document.addEventListener("click",e=>{if(!$("cfg").hidden&&!e.target.closest("#cfg,#cfgBtn")){$("cfg").hidden=true;$("cfgBtn").setAttribute("aria-expanded","false")}});
+const fade=el=>{const m=el.scrollWidth-el.clientWidth;el.style.setProperty("--fl",el.scrollLeft>4?"40px":"0px");el.style.setProperty("--fr",m-el.scrollLeft>4?"56px":"0px")};
+["chips","groups"].forEach(id=>{const el=$(id);el.addEventListener("scroll",()=>fade(el),{passive:true});new ResizeObserver(()=>fade(el)).observe(el);new MutationObserver(()=>requestAnimationFrame(()=>fade(el))).observe(el,{childList:true})});
 $("sound").onchange=e=>{sound=e.target.value;store.set("som",sound)};
 document.querySelectorAll(".seg").forEach(seg=>{const sel=$(seg.dataset.for),bs=[...seg.querySelectorAll("button")];seg.style.setProperty("--n",bs.length);
  const sync=()=>{const k=Math.max(0,bs.findIndex(b=>b.dataset.v===sel.value));seg.style.setProperty("--i",k);bs.forEach((b,j)=>b.setAttribute("aria-pressed",String(j===k)));if(sel.id==="rest")$("restLbl").textContent=sel.value==="0"?"· sem descanso":"· "+sel.value+" s"};
