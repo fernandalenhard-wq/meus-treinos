@@ -431,8 +431,13 @@ const G=[{id:"acordar",n:"Acordar o corpo",d:"Rotinas curtas para ativar a circu
 ]},{id:"completos",n:"Treinos completos e cardio",d:"Do HIIT de 2 minutos ao treino de 25 minutos com halteres, e cardio sem impacto para o joelho.",r:[
  {id:"hiit",n:"Burpee, polichinelo, corrida e flexão",by:"kleincarlos",url:"https://www.instagram.com/kleincarlos/reel/DDJGcO_t5P6/",why:"Um HIIT curtinho: 30 s de cada exercício. Repita a sequência 4 vezes.",rounds:4,ex:[
   {n:"Burpee",t:30},{n:"Polissalto",t:30},{n:"Corrida no lugar",t:30},{n:"Flexão de braço",t:30}]},
- {id:"joelhododoi",n:"Cardio que não dói o joelho",by:"lazarosouto",url:"https://www.instagram.com/lazarosouto/reel/DWjMOQ4jrRr/",why:"Cardio sem impacto, para quem tem o joelho sensível. 30 s cada. O vídeo não diz quantas voltas, então deixei 3.",rounds:3,ex:[
-  {n:"Mãos na cabeça, elevar o joelho",t:30},{n:"Mãos na cabeça, joelho cruzado",t:30}]},
+ {id:"joelhododoi",n:"Cardio que não dói o joelho",by:"lazarosouto",url:"https://www.instagram.com/lazarosouto/p/DWjMeMyDq3b/",why:"Cardio sem impacto, para quem tem o joelho sensível. Modelo tabata: 30 s de cada, em sequência, com 10 s de descanso entre eles. Descanse 60 s depois do último e faça 4 rodadas.",rounds:4,rest:10,roundRest:60,ex:[
+  {n:"Mãos na cabeça, elevar o joelho",t:30},
+  {n:"Chute à frente com o braço para cima",t:30},
+  {n:"Passo para trás com o braço na diagonal",t:30},
+  {n:"Mãos na cabeça, joelho cruzado",t:30},
+  {n:"Passo para o lado",t:30},
+  {n:"Joelho alto com os braços",t:30}]},
  {id:"dozemin",n:"12 minutos no lugar da caminhada",by:"mario.and.fit",url:"https://www.instagram.com/mario.and.fit/reel/Cu0p2lFgod6/",why:"Cinco exercícios, 3 vezes de 30 s cada. Dá para fazer com ou sem impacto.",rounds:3,ex:[
   {n:"Corrida tapa no joelho",t:30},{n:"Agachamento com salto",t:30},{n:"Corrida tapa no pé",t:30},{n:"Agachamento tocando o chão",t:30},{n:"Escalador",t:30}]},
  {id:"whind",n:"Treino do Whindersson",by:"andrefroedoficial",url:"https://www.instagram.com/andrefroedoficial/reel/Cv2Yp6HguHv/",why:"Cardio de 1 minuto por exercício. O vídeo não diz quantas voltas, então deixei 3.",rounds:3,ex:[
@@ -474,7 +479,7 @@ let ri=Math.max(0,R.findIndex(r=>r.id===store.get("rotina-"+G[gi].id,store.get("
 let i=0,round=1,side=1,count=0,left=0,phase="ready",timer=null,last=0,acc=0;
 const parts=e=>(e.side?2:1)*(e.sets||1);
 const pace=store.get("ritmo",{});
-let restSec=+store.get("descanso",15);$("rest").value=String(restSec);
+let restSec=+store.get("descanso",15),restLen=15;const rsec=()=>R[ri].rest??restSec;$("rest").value=String(restSec);
 let sound=store.get("som","on");$("sound").value=sound;
 
 /* GIFs salvos neste navegador (IndexedDB) */
@@ -514,7 +519,7 @@ function show(){const e=ex(),r=R[ri],n=r.ex.length;
  paint()}
 function paint(){const e=ex(),c=$("counter");c.classList.toggle("rest",phase==="rest");
  let big,unit,frac;
- if(phase==="rest"){big=Math.ceil(left);unit="descanso · a seguir: "+nextName();frac=1-left/restSec;$("side").textContent=""}
+ if(phase==="rest"){big=Math.ceil(left);unit="descanso · a seguir: "+nextName();frac=1-left/restLen;$("side").textContent=""}
  else if(e.t){big=Math.ceil(left);unit="segundos";frac=1-left/e.t;$("side").textContent=plabel(e)}
  else{big=count;unit=`de ${e.r}`;frac=count/e.r;$("side").textContent=plabel(e)}
  if(phase==="ready"){if(e.t){big=e.t;frac=0}}
@@ -526,8 +531,8 @@ function nextName(){const r=R[ri];if(i+1<r.ex.length)return r.ex[i+1].n;return r
 function reset(){const e=ex();side=1;count=0;left=e.t||0;acc=0}
 function go(k,keep){const r=R[ri];i=k;if(!keep){phase=phase==="run"||phase==="rest"?"run":"ready"}reset();show();media()}
 function finishEx(){beep(660,.25,.2);const r=R[ri];
- if(i+1<r.ex.length){if(restSec){phase="rest";left=restSec;paint()}else{go(i+1,1)}}
- else if(r.rounds&&round<r.rounds){round++;if(restSec){phase="rest";left=restSec;i=-1;paint()}else{i=-1;go(0,1)}}
+ if(i+1<r.ex.length){if(rsec()){phase="rest";left=restLen=rsec();paint()}else{go(i+1,1)}}
+ else if(r.rounds&&round<r.rounds){round++;const rr=r.roundRest??rsec();if(rr){phase="rest";left=restLen=rr;i=-1;paint()}else{i=-1;go(0,1)}}
  else{stop();phase="end";$("big").textContent="✓";$("unit").textContent="rotina completa";$("arc").style.strokeDashoffset=0;$("play").textContent="Recomeçar";$("prog").style.width="100%"}}
 function sideDone(){const e=ex();if(side<parts(e)){side++;count=0;left=e.t||0;acc=0;beep(520,.2);paint();return true}return false}
 function tick(now){if(phase!=="run"&&phase!=="rest"){timer=null;return}const dt=(now-last)/1000;last=now;const e=ex();
