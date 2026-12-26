@@ -124,6 +124,9 @@ footer a{color:var(--ink)}
 .chips.ov{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 var(--fl),#000 calc(100% - var(--fr)),transparent 100%)}
 .cfg h3{margin:0 0 2px;font:500 18px Archivo,Inter,sans-serif;font-stretch:125%}
 header .wrap{padding-right:56px}
+.next{position:absolute;inset:0 0 auto 0;z-index:2;background:var(--sun);color:#1d1f23;padding:16px 14px 14px;text-align:center;line-height:1.15}
+.next strong{display:block;font:700 clamp(21px,6vw,25px)/1.1 Archivo,Inter,sans-serif;font-stretch:100%;text-transform:uppercase;letter-spacing:.01em}.next span{display:block;font-size:16px;font-weight:600;margin-top:5px}
+.media.pv::after{content:"";position:absolute;inset:0;border:3px solid var(--sun);border-radius:inherit;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .groups{position:relative;display:flex;flex-wrap:nowrap;align-items:center;gap:22px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x mandatory;padding:16px 50% 22px;margin:-6px -18px 4px;-webkit-mask-image:linear-gradient(to right,transparent 0,#000 18%,#000 82%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 18%,#000 82%,transparent 100%)}
 .groups::-webkit-scrollbar{display:none}
@@ -212,7 +215,7 @@ const G=[{id:"acordar",n:"Acordar o corpo",d:"Rotinas curtas para ativar a circu
   {n:"Batidinhas no corpo",h:"Batidinhas em braços, peito, trapézio, axilas, quadril, pernas, atrás dos joelhos, glúteos e costas.",t:60}]},
  {id:"articular",n:"Mobilidade articular",by:"annyhalliday",url:"https://www.instagram.com/annyhalliday/reel/DgNVSljBR9i/",why:"Em vez de só alongar, mexe cada articulação, de cima a baixo.",ex:[
   {n:"Mãos, dedos e punhos",t:30,g:1},{n:"Escápulas",t:30,g:1},{n:"Cervical",t:30,g:1},{n:"Coluna: rotação",t:30,g:1},{n:"Coluna: extensão e flexão",t:30,g:1},
-  {n:"Joelhos",t:30,g:1},{n:"Tornozelos",t:30,g:1},{n:"Lombar e quadril",t:30,g:1},{n:"Iliopsoas",t:30,side:1,g:1},{n:"Quadril (coxofemoral)",t:30,side:1,g:1}]},
+  {n:"Joelhos",t:30,side:1,sn:["Joelho direito","Joelho esquerdo"],g:1},{n:"Tornozelos",t:30,g:1},{n:"Lombar e quadril",t:30,g:1},{n:"Iliopsoas",t:30,side:1,g:1},{n:"Quadril (coxofemoral)",t:30,g:1}]},
  {id:"postura6",n:"Postura e barriga projetada",by:"floripacalistenia",url:"https://www.instagram.com/floripacalistenia/reel/Dc8vHTERLel/",why:"Seis movimentos para postura, posterior de coxa, lombar e coluna torácica.",ex:[
   {n:"Elevação de quadril sentada",h:"Para a postura de barriga projetada.",r:20,s:2},
   {n:"Alongamento com pernas afastadas",h:"Para alongar o posterior de coxa encurtado.",t:60},
@@ -517,6 +520,10 @@ const amount=e=>(e.sets?e.sets+" × ":"")+(e.t?fmt(e.t):e.r+" vezes")+(e.side?" 
 let gi=Math.max(0,G.findIndex(g=>g.id===store.get("grupo","acordar")));let R=G[gi].r;
 let ri=Math.max(0,R.findIndex(r=>r.id===store.get("rotina-"+G[gi].id,store.get("rotina",""))));
 let i=0,round=1,side=1,count=0,left=0,phase="ready",timer=null,last=0,acc=0;
+/* prévia do próximo exercício: dura todo o descanso */
+let resume="run";
+const resting=()=>phase==="rest"||(phase==="paused"&&resume==="rest");
+const nextI=()=>(i+1)%R[ri].ex.length;
 const parts=e=>(e.side?2:1)*(e.sets||1);
 const pace=store.get("ritmo",{});
 let restSec=+store.get("descanso",15),restLen=15;const rsec=()=>R[ri].rest??restSec;$("rest").value=String(restSec);
@@ -525,7 +532,8 @@ let sound=store.get("som","on");$("sound").value=sound;
 /* GIFs salvos neste navegador (IndexedDB) */
 let db=null;const urls={};
 const idb=new Promise(res=>{try{const q=indexedDB.open("acordar-gifs",1);q.onupgradeneeded=()=>q.result.createObjectStore("g");q.onsuccess=()=>{db=q.result;res()};q.onerror=()=>res()}catch(e){res()}});
-const key=()=>R[ri].id+"-"+(ex().c??i);
+const keyOf=k=>R[ri].id+"-"+(R[ri].ex[k].c??k);
+const key=()=>keyOf(i);
 function getGif(k){return new Promise(res=>{if(!db)return res(null);try{const q=db.transaction("g").objectStore("g").get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})}
 function putGif(k,b){return new Promise(res=>{if(!db)return res();try{const t=db.transaction("g","readwrite");t.objectStore("g").put(b,k);t.oncomplete=res;t.onerror=res}catch(e){res()}})}
 
@@ -541,14 +549,18 @@ function list(){const r=R[ri];$("rtitle").textContent=r.n;$("rsub").textContent=
  $("steps").innerHTML=r.ex.map((e,k)=>`<li><button data-k="${k}" aria-current="${k===i}"><b>${k+1}</b><span>${esc(e.n)}</span><small>${esc(amount(e))}</small></button></li>`).join("");
  $("credit").innerHTML=`Vídeo original: <a href="${esc(r.url)}" target="_blank" rel="noopener">@${esc(r.by)} no Instagram</a>.`}
 
-async function media(){const e=ex(),k=key();await idb;const b=await getGif(k);if(k!==key())return;
+let mtok=0;
+async function media(preview){const n=preview?nextI():i,e=R[ri].ex[n],k=keyOf(n),tok=++mtok,r=R[ri];await idb;const b=await getGif(k);if(tok!==mtok)return;
  if(urls[k])URL.revokeObjectURL(urls[k]);
- if(b){urls[k]=URL.createObjectURL(b);const vid=/^video/.test(b.type);
-  $("media").innerHTML=(vid?`<video src="${urls[k]}" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:contain"></video>`:`<img src="${urls[k]}" alt="${esc(e.n)}">`)+`<span class="tag">${i+1} de ${R[ri].ex.length}</span><button class="swap" id="add">Trocar GIF</button>`}
- else{const ph=`<div class="ph"><div class="num">${i+1}</div><p>${esc(e.n)}</p><div class="acts"><button class="ghost" id="add">Adicionar GIF</button><a class="ghost" href="${esc(R[ri].url)}" target="_blank" rel="noopener">Ver vídeo</a></div></div>`;
-  $("media").innerHTML=`<video src="clipes/${k}.mp4" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:contain"></video><span class="tag">${i+1} de ${R[ri].ex.length}</span>`;
-  const v=$("media").querySelector("video");v.onerror=()=>{if(k===key())$("media").innerHTML=ph}}}
-function _unused(){ if(0) $("media").innerHTML=`<div class="ph"><div class="num">${i+1}</div><p>${esc(e.n)}</p><div class="acts"><button class="ghost" id="add">Adicionar GIF</button><a class="ghost" href="${esc(R[ri].url)}" target="_blank" rel="noopener">Ver vídeo</a></div></div>`}
+ const tag=preview?"":`<span class="tag">${n+1} de ${r.ex.length}</span>`;
+ const bar=preview?`<div class="next"><strong>Próximo exercício</strong><span>${esc(e.n)}</span></div>`:"";
+ $("media").classList.toggle("pv",!!preview);
+ const ph=`<div class="ph"><div class="num">${n+1}</div><p>${esc(e.n)}</p>`+(preview?"":`<div class="acts"><button class="ghost" id="add">Adicionar GIF</button><a class="ghost" href="${esc(r.url)}" target="_blank" rel="noopener">Ver vídeo</a></div>`)+`</div>`+bar;
+ if(b)urls[k]=URL.createObjectURL(b);
+ const src=b?urls[k]:`clipes/${k}.mp4`;
+ $("media").innerHTML=(b&&!/^video/.test(b.type)?`<img src="${src}" alt="${esc(e.n)}">`:`<video src="${src}" autoplay loop muted playsinline style="width:100%;height:100%;object-fit:contain"></video>`)+tag+(preview?bar:b?`<button class="swap" id="add">Trocar GIF</button>`:"");
+ const v=$("media").querySelector("video");if(v&&!b)v.onerror=()=>{if(tok===mtok)$("media").innerHTML=ph}}
+function preview(){const e=R[ri].ex[nextI()];$("name").textContent=e.n;$("how").textContent=e.h||"";$("pos").textContent=`Próximo: exercício ${nextI()+1} de ${R[ri].ex.length}`;media(true)}
 
 function show(){const e=ex(),r=R[ri],n=r.ex.length;
  $("name").textContent=e.n;$("how").textContent=e.h||"";
@@ -557,22 +569,21 @@ function show(){const e=ex(),r=R[ri],n=r.ex.length;
  $("tempoBox").style.visibility=e.t?"hidden":"visible";$("tempo").textContent=spr().toFixed(1).replace(".",",")+" s";
  document.querySelectorAll("#steps button").forEach(b=>b.setAttribute("aria-current",+b.dataset.k===i));
  paint()}
-function paint(){const e=ex(),c=$("counter");c.classList.toggle("rest",phase==="rest");
+function paint(){const e=ex(),c=$("counter");c.classList.toggle("rest",resting());
  let big,unit,frac;
- if(phase==="rest"){big=Math.ceil(left);unit="descanso · a seguir: "+nextName();frac=1-left/restLen;$("side").textContent=""}
+ if(resting()){big=Math.max(0,Math.ceil(left));unit="descanso";frac=1-left/restLen;$("side").textContent=""}
  else if(e.t){big=Math.ceil(left);unit="segundos";frac=1-left/e.t;$("side").textContent=plabel(e)}
  else{big=count;unit=`de ${e.r}`;frac=count/e.r;$("side").textContent=plabel(e)}
  if(phase==="ready"){if(e.t){big=e.t;frac=0}}
  $("big").textContent=big;$("unit").textContent=unit;$("arc").style.strokeDashoffset=100-Math.min(1,Math.max(0,frac))*100;
  $("play").textContent=phase==="run"||phase==="rest"?"Pausar":phase==="paused"?"Continuar":"Começar"}
-function plabel(e){if(parts(e)<2)return "";if(e.sets&&!e.side)return `Série ${side} de ${e.sets}`;if(e.side&&!e.sets)return `Lado ${side} de 2`;return `Parte ${side} de ${parts(e)}`}
-function nextName(){const r=R[ri];if(i+1<r.ex.length)return r.ex[i+1].n;return r.ex[0].n}
+function plabel(e){if(parts(e)<2)return "";if(e.sn&&!e.sets)return e.sn[side-1];if(e.sets&&!e.side)return `Série ${side} de ${e.sets}`;if(e.side&&!e.sets)return `Lado ${side} de 2`;return `Parte ${side} de ${parts(e)}`}
 
 function reset(){const e=ex();side=1;count=0;left=e.t||0;acc=0}
 function go(k,keep){const r=R[ri];i=k;if(!keep){phase=phase==="run"||phase==="rest"?"run":"ready"}reset();show();media()}
 function finishEx(){beep(660,.25,.2);const r=R[ri];
- if(i+1<r.ex.length){if(rsec()){phase="rest";left=restLen=rsec();paint()}else{go(i+1,1)}}
- else if(r.rounds&&round<r.rounds){round++;const rr=r.roundRest??rsec();if(rr){phase="rest";left=restLen=rr;i=-1;paint()}else{i=-1;go(0,1)}}
+ if(i+1<r.ex.length){if(rsec()){phase="rest";left=restLen=rsec();preview();paint()}else{go(i+1,1)}}
+ else if(r.rounds&&round<r.rounds){round++;const rr=r.roundRest??rsec();if(rr){phase="rest";left=restLen=rr;i=-1;preview();paint()}else{i=-1;go(0,1)}}
  else{stop();phase="end";$("big").textContent="✓";$("unit").textContent="rotina completa";$("arc").style.strokeDashoffset=0;$("play").textContent="Recomeçar";$("prog").style.width="100%"}}
 function sideDone(){const e=ex();if(side<parts(e)){side++;count=0;left=e.t||0;acc=0;beep(520,.2);paint();return true}return false}
 function tick(now){if(phase!=="run"&&phase!=="rest"){timer=null;return}const dt=(now-last)/1000;last=now;const e=ex();
@@ -580,13 +591,13 @@ function tick(now){if(phase!=="run"&&phase!=="rest"){timer=null;return}const dt=
  else if(e.t){const was=Math.ceil(left);left-=dt;if(Math.ceil(left)!==was&&left<=3&&left>0)beep(990,.06);if(left<=0){if(!sideDone())finishEx()}else paint()}
  else{acc+=dt;if(acc>=spr()){acc-=spr();count++;beep(740,.05,.08);if(count>=e.r){if(!sideDone())finishEx()}else paint()}}
  timer=requestAnimationFrame(tick)}
-function start(){if(phase==="end"){round=1;go(0)}phase="run";last=performance.now();if(!timer)timer=requestAnimationFrame(tick);paint();lock()}
+function start(){if(phase==="end"){round=1;go(0)}phase=phase==="paused"?resume:"run";last=performance.now();if(!timer)timer=requestAnimationFrame(tick);paint();lock()}
 function stop(){if(timer)cancelAnimationFrame(timer);timer=null}
 let wl=null;async function lock(){try{wl=wl||await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>wl=null)}catch(e){}}
 
 $("play").onclick=()=>{try{actx=actx||new AudioContext();actx.resume()}catch(e){}
- if(phase==="run"||phase==="rest"){phase="paused";stop();paint()}else start()};
-$("counter").onclick=()=>{const e=ex();if(phase==="rest"){left=0;return}if(e.t||phase==="end")return;count++;acc=0;beep(740,.05,.08);if(count>=e.r){if(!sideDone())finishEx()}else paint()};
+ if(phase==="run"||phase==="rest"){resume=phase;phase="paused";stop();paint()}else start()};
+$("counter").onclick=()=>{const e=ex();if(resting()){if(phase==="rest")left=0;return}if(e.t||phase==="end")return;count++;acc=0;beep(740,.05,.08);if(count>=e.r){if(!sideDone())finishEx()}else paint()};
 $("next").onclick=()=>{const r=R[ri];if(i+1<r.ex.length)go(i+1);else if(r.rounds&&round<r.rounds){round++;go(0)}};
 $("prev").onclick=()=>{if(i>0)go(i-1);else if(round>1){round--;go(R[ri].ex.length-1)}};
 $("slower").onclick=()=>{pace[key()]=Math.min(8,spr()+.5);store.set("ritmo",pace);show()};
